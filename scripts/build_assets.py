@@ -14,9 +14,9 @@ MONO = "'JetBrains Mono','SF Mono',Menlo,Consolas,'Liberation Mono',monospace"
 
 THEMES = {
     "dark": dict(bg="#0D1117", fg="#E6EDF3", sub="#9198A1", faint="#6E7681",
-                 line="#262C36", card="#11161D", accent="#FF5A36", accent_soft="#FF5A3622"),
+                 line="#262C36", card="#11161D", accent="#FF5A36", accent_soft="#FF5A3622", sheen="#FFB8A6"),
     "light": dict(bg="#FFFFFF", fg="#1F2328", sub="#59636E", faint="#818B98",
-                  line="#E4E7EB", card="#FAFBFC", accent="#E03E1A", accent_soft="#E03E1A14"),
+                  line="#E4E7EB", card="#FAFBFC", accent="#E03E1A", accent_soft="#E03E1A14", sheen="#FF7A55"),
 }
 
 # ---------------------------------------------------------------- content ----
@@ -84,28 +84,50 @@ def text(x, y, s, size, fill, cls="s", weight=400, ls=0, anchor="start", extra="
 def mono_w(s, size, ls=0):
     return len(s) * (size * 0.6 + ls)
 
+# ------------------------------------------------------------- animation ----
+
+EASE = 'calcMode="spline" keyTimes="0;1" keySplines=".16 1 .3 1"'
+
+def fadeup(content, delay, dy=14, dur=1.1):
+    """Reveal content once on load: fade in while rising dy px."""
+    return (f'<g opacity="0" transform="translate(0 {dy})">'
+            f'<animate attributeName="opacity" from="0" to="1" begin="{delay}s" dur="{dur}s" fill="freeze" {EASE}/>'
+            f'<animateTransform attributeName="transform" type="translate" from="0 {dy}" to="0 0" '
+            f'begin="{delay}s" dur="{dur}s" fill="freeze" {EASE}/>{content}</g>')
+
+def draw_line(x, y, w, fill, delay, dur=1.4, h=1, opacity=1):
+    """Horizontal rule that draws in from the left on load."""
+    return (f'<rect x="{x}" y="{y}" width="0" height="{h}" fill="{fill}" opacity="{opacity}">'
+            f'<animate attributeName="width" from="0" to="{w}" begin="{delay}s" dur="{dur}s" '
+            f'fill="freeze" {EASE}/></rect>')
+
 # ------------------------------------------------------------------ parts ----
 
 def hero(t):
     W, H = 1000, 330
-    b = []
-    b.append(text(0, 40, ROLE.upper(), 13, t["accent"], "m", 600, 3))
-    b.append(text(0, 118, NAME, 66, t["fg"], weight=700, ls=-2.2))
-    b.append(text(0, 166, TAGLINE, 21, t["sub"]))
-    # meta row
-    x = 0
+    b = [f'<defs><linearGradient id="sheen" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="260" y2="0">'
+         f'<stop offset="0" stop-color="{t["fg"]}"/><stop offset=".5" stop-color="{t["sheen"]}"/>'
+         f'<stop offset="1" stop-color="{t["fg"]}"/>'
+         f'<animateTransform attributeName="gradientTransform" type="translate" values="-300 0;1000 0;1000 0" '
+         f'keyTimes="0;.28;1" dur="9s" begin="1.4s" repeatCount="indefinite"/></linearGradient></defs>']
+    b.append(fadeup(text(0, 40, ROLE.upper(), 13, t["accent"], "m", 600, 3), 0.1))
+    b.append(fadeup(text(0, 118, NAME, 66, "url(#sheen)", weight=700, ls=-2.2), 0.25, 20))
+    b.append(fadeup(text(0, 166, TAGLINE, 21, t["sub"]), 0.5))
+    x, meta = 0, []
     for i, m in enumerate(META):
         if i:
-            b.append(f'<circle cx="{x + 12}" cy="{226}" r="2" fill="{t["faint"]}"/>')
+            meta.append(f'<circle cx="{x + 12}" cy="226" r="2" fill="{t["accent"]}" opacity=".7"/>')
             x += 26
-        b.append(text(x, 231, m.upper(), 12, t["faint"], "m", 500, 1.2))
+        meta.append(text(x, 231, m.upper(), 12, t["faint"], "m", 500, 1.2))
         x += mono_w(m, 12, 1.2)
-    b.append(f'<rect x="0" y="270" width="1000" height="1" fill="{t["line"]}"/>')
-    b.append(f'<rect x="0" y="269.5" width="90" height="2" fill="{t["accent"]}">'
-             f'<animate attributeName="x" values="0;910;0" dur="14s" repeatCount="indefinite" '
-             f'calcMode="spline" keySplines=".6 0 .4 1;.6 0 .4 1"/></rect>')
+    b.append(fadeup("".join(meta), 0.75))
+    b.append(draw_line(0, 270, 1000, t["line"], 0.9, 1.8))
+    b.append(f'<rect x="0" y="269.5" width="90" height="2" fill="{t["accent"]}" opacity="0">'
+             f'<set attributeName="opacity" to="1" begin="1.6s"/>'
+             f'<animate attributeName="x" values="0;910;0" dur="14s" begin="1.6s" repeatCount="indefinite" '
+             f'calcMode="spline" keyTimes="0;.5;1" keySplines=".6 0 .4 1;.6 0 .4 1"/></rect>')
 
-    # right: detection-grid motif
+    # right: detection grid with a scan line and a tracking box
     gx, gy, step, n = 790, 22, 22, 10
     dots = []
     for r in range(n):
@@ -115,53 +137,71 @@ def hero(t):
                 f'<circle cx="{gx + c * step}" cy="{gy + r * step}" r="1.6" fill="{t["faint"]}" opacity=".35">'
                 f'<animate attributeName="opacity" values=".2;.75;.2" dur="6s" begin="-{delay:.2f}s" '
                 f'repeatCount="indefinite"/></circle>')
-    b.append("".join(dots))
-    # moving bounding box with corner brackets
-    L = 14
-    corners = (f'<path d="M0 {L}V0H{L}M{{w}} 0H{{W}}V{L}M{{W}} {{h}}V{{H}}H{{w}}M{L} {{H}}H0V{{h}}" '
+    grid = "".join(dots)
+    grid += (f'<rect x="{gx - 6}" y="{gy - 6}" width="{step * (n - 1) + 12}" height="1.5" fill="{t["accent"]}" opacity=".45">'
+             f'<animate attributeName="y" values="{gy - 6};{gy + step * (n - 1) + 6};{gy - 6}" dur="7s" '
+             f'calcMode="spline" keyTimes="0;.5;1" keySplines=".45 0 .55 1;.45 0 .55 1" repeatCount="indefinite"/></rect>')
+    L, bw, bh = 14, 88, 66
+    corners = (f'<path d="M0 {L}V0H{L}M{bw - L} 0H{bw}V{L}M{bw} {bh - L}V{bh}H{bw - L}M{L} {bh}H0V{bh - L}" '
                f'fill="none" stroke="{t["accent"]}" stroke-width="2"/>')
-    bw, bh = 88, 66
-    c = corners.format(w=bw - L, W=bw, h=bh - L, H=bh)
-    b.append(
+    grid += (
         f'<g><animateTransform attributeName="transform" type="translate" '
         f'values="{gx+22} {gy+30};{gx+96} {gy+92};{gx+44} {gy+120};{gx+22} {gy+30}" dur="12s" '
-        f'calcMode="spline" keySplines=".5 0 .5 1;.5 0 .5 1;.5 0 .5 1" repeatCount="indefinite"/>'
-        f'<rect width="{bw}" height="{bh}" fill="{t["accent_soft"]}"/>{c}'
+        f'calcMode="spline" keyTimes="0;.33;.66;1" keySplines=".5 0 .5 1;.5 0 .5 1;.5 0 .5 1" repeatCount="indefinite"/>'
+        f'<rect width="{bw}" height="{bh}" fill="{t["accent_soft"]}">'
+        f'<animate attributeName="opacity" values="1;.4;1" dur="2.4s" repeatCount="indefinite"/></rect>{corners}'
         f'<rect y="-20" width="70" height="16" fill="{t["accent"]}"/>'
-        + text(6, -8, "object", 10, t["bg"], "m", 600, 0.5) +
-        '</g>')
+        + text(6, -8, "object", 10, t["bg"], "m", 600, 0.5) + '</g>')
+    b.append(fadeup(grid, 0.6, 0, 1.6))
     return svg(W, H, "".join(b), t)
 
 
 def header(key, t):
     n, label = SECTIONS[key]
     W, H = 1000, 70
-    b = [text(0, 42, n, 13, t["accent"], "m", 600, 1),
-         text(36, 42, label, 22, t["fg"], weight=650, ls=-0.4),
-         f'<rect x="0" y="62" width="1000" height="1" fill="{t["line"]}"/>']
+    b = [fadeup(text(0, 42, n, 13, t["accent"], "m", 600, 1) +
+                text(36, 42, label, 22, t["fg"], weight=650, ls=-0.4), 0.1, 10),
+         draw_line(0, 62, 1000, t["line"], 0.2, 1.6),
+         draw_line(0, 61.5, 36, t["accent"], 0.2, 0.8, 2)]
     return svg(W, H, "".join(b), t)
 
 
-def card(p, t):
+def card(p, t, idx):
     W, H = 490, 230
-    b = [f'<rect x=".5" y=".5" width="{W-1}" height="{H-1}" rx="10" fill="{t["card"]}" stroke="{t["line"]}"/>',
-         text(26, 40, p["n"], 12, t["accent"], "m", 600, 1),
-         text(54, 40, p["kind"], 11, t["faint"], "m", 500, 1.6),
-         text(W - 26, 42, "↗", 20, t["sub"], anchor="end"),
-         text(26, 92, p["title"], 28, t["fg"], weight=700, ls=-0.6)]
+    i = int(p["n"]) - 1
+    inner = [f'<rect x=".5" y=".5" width="{W-1}" height="{H-1}" rx="10" fill="{t["card"]}" stroke="{t["line"]}"/>',
+             # light tracing the border; each card offset so they never move in sync
+             f'<rect x=".5" y=".5" width="{W-1}" height="{H-1}" rx="10" fill="none" stroke="url(#trace)" '
+             f'stroke-width="1.5" stroke-linecap="round" pathLength="100" stroke-dasharray="14 86">'
+             f'<animate attributeName="stroke-dashoffset" from="100" to="0" dur="9s" begin="-{i * 1.5}s" '
+             f'repeatCount="indefinite"/></rect>',
+             text(26, 40, p["n"], 12, t["accent"], "m", 600, 1),
+             text(54, 40, p["kind"], 11, t["faint"], "m", 500, 1.6),
+             f'<g>{text(W - 26, 42, "↗", 20, t["sub"], anchor="end")}'
+             f'<animateTransform attributeName="transform" type="translate" values="0 0;0 0;3 -3;0 0" '
+             f'keyTimes="0;.8;.9;1" dur="4s" begin="-{i * .6}s" repeatCount="indefinite"/></g>',
+             text(26, 92, p["title"], 28, t["fg"], weight=700, ls=-0.6)]
     if p.get("live"):
-        tw = mono_w(p["title"], 28) * 0.93 + 14  # rough sans width
-        b.append(f'<circle cx="{26 + tw + 6}" cy="83" r="3.5" fill="#2EA043"/>')
-        b.append(text(26 + tw + 16, 87, "LIVE", 10, "#2EA043", "m", 600, 1.4))
-    for i, line in enumerate(p["desc"]):
-        b.append(text(26, 128 + i * 22, line, 15, t["sub"]))
+        cx = 26 + mono_w(p["title"], 28) * 0.93 + 20
+        inner.append(f'<circle cx="{cx}" cy="83" r="3.5" fill="none" stroke="#2EA043">'
+                     f'<animate attributeName="r" values="3.5;10" dur="2s" repeatCount="indefinite"/>'
+                     f'<animate attributeName="opacity" values=".8;0" dur="2s" repeatCount="indefinite"/></circle>')
+        inner.append(f'<circle cx="{cx}" cy="83" r="3.5" fill="#2EA043"/>')
+        inner.append(text(cx + 10, 87, "LIVE", 10, "#2EA043", "m", 600, 1.4))
+    for j, line in enumerate(p["desc"]):
+        inner.append(text(26, 128 + j * 22, line, 15, t["sub"]))
     x = 26
-    for tag in p["tags"]:
+    for k, tag in enumerate(p["tags"]):
         w = mono_w(tag, 11, 0.4) + 20
-        b.append(f'<rect x="{x}" y="184" width="{w:.0f}" height="24" rx="12" fill="none" stroke="{t["line"]}"/>')
-        b.append(text(x + w / 2, 200, tag, 11, t["sub"], "m", 500, 0.4, "middle"))
+        inner.append(fadeup(
+            f'<rect x="{x}" y="184" width="{w:.0f}" height="24" rx="12" fill="none" stroke="{t["line"]}"/>'
+            + text(x + w / 2, 200, tag, 11, t["sub"], "m", 500, 0.4, "middle"),
+            0.5 + idx * 0.08 + k * 0.08, 6, 0.8))
         x += w + 8
-    return svg(W, H, "".join(b), t)
+    defs = (f'<defs><linearGradient id="trace" x1="0" y1="0" x2="1" y2="1">'
+            f'<stop offset="0" stop-color="{t["accent"]}"/><stop offset="1" stop-color="{t["sheen"]}"/>'
+            f'</linearGradient></defs>')
+    return svg(W, H, defs + fadeup("".join(inner), 0.1 + idx * 0.08, 16), t)
 
 
 def rows(data, t, label_w=170, row_h=46, sep="   ·   ", size=16):
@@ -170,11 +210,39 @@ def rows(data, t, label_w=170, row_h=46, sep="   ·   ", size=16):
     b = []
     for i, (label, items) in enumerate(data):
         y = 30 + i * row_h
-        b.append(text(0, y, label, 11, t["faint"], "m", 600, 1.8))
         val = sep.join(items) if isinstance(items, list) else items
-        b.append(text(label_w, y + 1, val, size, t["fg"]))
+        b.append(fadeup(text(0, y, label, 11, t["faint"], "m", 600, 1.8) +
+                        text(label_w, y + 1, val, size, t["fg"]), 0.15 + i * 0.12, 10))
         if i < len(data) - 1:
-            b.append(f'<rect x="0" y="{y + row_h / 2 + 3}" width="1000" height="1" fill="{t["line"]}" opacity=".7"/>')
+            b.append(draw_line(0, y + row_h / 2 + 3, 1000, t["line"], 0.3 + i * 0.12, 1.4, 1, .7))
+    return svg(W, H, "".join(b), t)
+
+
+def footer(t):
+    import math
+    W, H, mid = 1000, 120, 46
+
+    def wave(phase, amp):
+        pts = []
+        for k in range(0, 101):
+            x = k * 10
+            env = math.sin(math.pi * k / 100) ** 2          # taper to zero at both ends
+            y = mid + env * amp * (math.sin(k / 7 + phase) * .7 + math.sin(k / 3.1 + phase * 1.7) * .3)
+            pts.append(f"{x} {y:.1f}")
+        return "M" + " L".join(pts)
+
+    def morph(amp, color, width, opacity, dur):
+        frames = [wave(p, amp) for p in (0, 2.1, 4.2, 6.283)]
+        return (f'<path d="{frames[0]}" fill="none" stroke="{color}" stroke-width="{width}" '
+                f'opacity="{opacity}" stroke-linejoin="round">'
+                f'<animate attributeName="d" values="{";".join(frames)}" dur="{dur}s" '
+                f'calcMode="spline" keyTimes="0;.333;.666;1" keySplines=".45 0 .55 1;.45 0 .55 1;.45 0 .55 1" '
+                f'repeatCount="indefinite"/></path>')
+
+    b = [draw_line(0, mid, 1000, t["line"], 0.1, 1.6),
+         morph(22, t["faint"], 1, .5, 11),
+         morph(30, t["accent"], 1.6, .9, 8),
+         fadeup(text(500, 104, "LET'S BUILD SOMETHING INTELLIGENT", 11, t["faint"], "m", 600, 3.2, "middle"), 0.6, 8)]
     return svg(W, H, "".join(b), t)
 
 # ------------------------------------------------------------------ build ----
@@ -182,11 +250,11 @@ def rows(data, t, label_w=170, row_h=46, sep="   ·   ", size=16):
 def main():
     OUT.mkdir(exist_ok=True)
     for name, t in THEMES.items():
-        files = {"hero": hero(t), "stack": rows(STACK, t), "now": rows(NOW, t)}
+        files = {"hero": hero(t), "stack": rows(STACK, t), "now": rows(NOW, t), "footer": footer(t)}
         for key in SECTIONS:
             files[f"h-{key}"] = header(key, t)
         for p in PROJECTS:
-            files[f"p-{p['slug']}"] = card(p, t)
+            files[f"p-{p['slug']}"] = card(p, t, PROJECTS.index(p))
         for f, content in files.items():
             (OUT / f"{f}-{name}.svg").write_text(content, encoding="utf-8")
     print(f"wrote {len(list(OUT.glob('*-dark.svg'))) * 2} files to {OUT}")

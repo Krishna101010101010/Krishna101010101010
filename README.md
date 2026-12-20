@@ -29,3 +29,5 @@ I work on computer vision and language-model systems, and I care about the part 
 <a href="https://drive.google.com/file/d/1OUheQggRh8MB9A3HZVNuEZq10iMaHADF/view?usp=sharing">Résumé</a> &nbsp;·&nbsp;
 <a href="https://github.com/MyNeural">@MyNeural</a>
 </p>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="./assets/footer-dark.svg"><source media="(prefers-color-scheme: light)" srcset="./assets/footer-light.svg"><img src="./assets/footer-light.svg" width="100%" alt="Let's build something intelligent."></picture>

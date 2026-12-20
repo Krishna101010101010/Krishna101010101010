@@ -30,7 +30,7 @@ I'm an AI/ML engineer working across generative AI, cyber intelligence and data 
 <a href="https://www.linkedin.com/in/krishna-srivastava-the-achiever/">LinkedIn</a> &nbsp;·&nbsp;
 <a href="https://x.com/KrishnaShrivast">X</a> &nbsp;·&nbsp;
 <a href="mailto:krishna.curiousityresearch@gmail.com">Email</a> &nbsp;·&nbsp;
-<a href="https://drive.google.com/file/d/1OUheQggRh8MB9A3HZVNuEZq10iMaHADF/view?usp=sharing">Résumé</a> &nbsp;·&nbsp;
+<a href="https://drive.google.com/file/d/1BB5wQ4gv_rg8WesCNdK-GllW4tN4B1Tl/view?usp=sharing">Résumé</a> &nbsp;·&nbsp;
 <a href="https://github.com/MyNeural">@MyNeural</a>
 </p>
 

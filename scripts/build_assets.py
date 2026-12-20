@@ -23,8 +23,24 @@ THEMES = {
 
 NAME = "Krishna Shrivastava"
 ROLE = "AI / ML Engineer"
-TAGLINE = "Computer vision and LLM systems, from research paper to running product."
-META = ["xIoTz", "ML research, Ganpat University", "@MyNeural community", "Bengaluru"]
+TAGLINE = "LLM intelligence pipelines, computer vision and data systems that ship."
+META = ["AI Engineer Intern · xIoTz", "ML research · Ganpat University", "B.Tech AI & ML"]
+
+EXPERIENCE = [
+    dict(dates=("SEP 2025", "PRESENT"), role="AI Engineer Intern", org="xIoTz Private Limited · Bengaluru",
+         points=["SOC AI platform across SOC, NOC, CSPM, EDR, NDR and vulnerability",
+                 "workflows, with Gemini, Llama, DeepSeek and Ollama for investigation.",
+                 "LLM security-reporting pipeline: KPI dashboards to executive PDFs.",
+                 "OrgIntel360: PostgreSQL entity resolution and LLM extraction at scale."],
+         metrics=[("95%", "less time per security report"), ("40M", "companies, platform coverage target")],
+         current=True),
+    dict(dates=("MAY 2025", "AUG 2025"), role="Machine Learning Research Intern", org="Ganpat University · Mehsana",
+         points=["Dual-branch Vision Transformer for guava and apple leaf disease",
+                 "classification, with attention-based feature fusion.",
+                 "Benchmarked against SVM, KNN, Random Forest and ResNet-50;",
+                 "F1 above 0.98 across classes (PyTorch, timm)."],
+         metrics=[("98.9%", "validation accuracy, guava"), ("97.0%", "validation accuracy, apple")]),
+]
 
 PROJECTS = [
     dict(slug="roadsense", n="01", kind="COMPUTER VISION", title="RoadSense",
@@ -32,42 +48,44 @@ PROJECTS = [
                "with RT-DETR, trained on merged road datasets."],
          tags=["RT-DETR", "PyTorch", "OpenCV"]),
     dict(slug="samudrika", n="02", kind="GENERATIVE VISION", title="Samudrika", live=True,
-         desc=["Underwater image restoration with FUnIE-GAN,",
-               "scored on PSNR, SSIM and UIQM."],
-         tags=["PyTorch", "GAN", "Next.js"]),
-    dict(slug="fidera", n="03", kind="PRIVACY · LLM", title="Fidera",
-         desc=["Document sharing that strips metadata before",
-               "storage, with permission-aware AI on top."],
-         tags=["FastAPI", "PostgreSQL", "MinIO"]),
+         desc=["Underwater image enhancement for maritime security",
+               "with CNN, GAN and U-Net; scored on PSNR, SSIM, UIQM."],
+         tags=["PyTorch", "GAN", "U-Net"]),
+    dict(slug="trainguard", n="03", kind="RAIL SECURITY", title="TrainGuard", live=True,
+         desc=["Facial recognition on CCTV at railway entry points,",
+               "matched to ticket records with boarding alerts."],
+         tags=["ResNet", "TensorFlow", "OpenCV"]),
     dict(slug="surveillance", n="04", kind="VIDEO ANALYTICS", title="Smart Surveillance",
          desc=["Detection, multi-object tracking, face ROI and",
                "OCR in one pipeline with live analytics."],
          tags=["YOLO11", "ByteTrack", "Tesseract"]),
-    dict(slug="c2python", n="05", kind="COMPILERS", title="c2python",
+    dict(slug="fidera", n="05", kind="PRIVACY · LLM", title="Fidera",
+         desc=["Document sharing that strips metadata before",
+               "storage, with permission-aware AI on top."],
+         tags=["FastAPI", "PostgreSQL", "MinIO"]),
+    dict(slug="c2python", n="06", kind="COMPILERS", title="c2python",
          desc=["Zero-dependency C to Python compiler: lexer,",
                "recursive-descent parser, semantics, codegen."],
          tags=["Python", "AST", "Parsing"]),
-    dict(slug="aerovision", n="06", kind="AR · EDGE", title="AeroVision",
-         desc=["Offline-first AR assistant for aircraft inspection",
-               "with assistive vision and remote experts."],
-         tags=["TypeScript", "AR", "Offline-first"]),
 ]
 
 STACK = [
-    ("LANGUAGES", ["Python", "C / C++", "TypeScript", "SQL"]),
-    ("ML", ["PyTorch", "TensorFlow", "scikit-learn", "Ultralytics", "OpenCV"]),
-    ("LLM", ["RAG", "Fine-tuning", "Ollama", "Multimodal models"]),
-    ("SYSTEMS", ["FastAPI", "Node.js", "Next.js", "PostgreSQL", "MongoDB", "Docker"]),
-    ("CLOUD", ["AWS", "GCP", "Linux", "Git"]),
+    ("LANGUAGES", ["Python", "SQL", "PySpark", "JavaScript", "Shell"]),
+    ("ML", ["PyTorch", "TensorFlow", "scikit-learn", "XGBoost", "Transformers"]),
+    ("GENAI", ["RAG", "LangChain", "LlamaIndex", "Ollama", "Gemini", "Fine-tuning"]),
+    ("VISION", ["OpenCV", "YOLO", "Vision Transformers", "U-Net", "ONNX Runtime"]),
+    ("DATA · MLOPS", ["Databricks", "MLflow", "PostgreSQL", "Redis", "Elasticsearch", "FAISS"]),
+    ("CLOUD", ["AWS", "Azure", "Cloudflare", "Docker", "Playwright"]),
 ]
 
-SECTIONS = {"work": ("01", "Selected work"), "stack": ("02", "Toolkit"),
-            "now": ("03", "Now"), "contact": ("04", "Contact")}
+SECTIONS = {"exp": ("01", "Experience"), "work": ("02", "Selected work"), "stack": ("03", "Toolkit"),
+            "now": ("04", "Beyond code"), "contact": ("05", "Contact")}
 
 NOW = [
-    ("RESEARCH", "Reinforcement learning and multimodal LLMs"),
-    ("BUILDING", "Grace: gesture and voice control engine"),
-    ("OPEN TO", "AI engineering, ML research, RAG and fine-tuning work"),
+    ("EDUCATION", "B.Tech CSE, AI & ML specialization · Sanskriti University, 2023–2027"),
+    ("RECOGNITION", "Represented India, Harvard Undergraduate Foreign Policy Initiative 2021"),
+    ("LEADERSHIP", "International Youth Leader, KECTIL USA · Technical Mentor, Galgotias University"),
+    ("COMMUNITY", "Building an AI community at @MyNeural"),
 ]
 
 # ---------------------------------------------------------------- helpers ----
@@ -204,6 +222,41 @@ def card(p, t, idx):
     return svg(W, H, defs + fadeup("".join(inner), 0.1 + idx * 0.08, 16), t)
 
 
+def experience(t):
+    W, BH, TL = 1000, 196, 150          # width, block height, timeline x
+    H = BH * len(EXPERIENCE) + 4
+    b = [f'<rect x="{TL}" y="12" width="1" height="0" fill="{t["line"]}">'
+         f'<animate attributeName="height" from="0" to="{H - 40}" begin=".2s" dur="2s" fill="freeze" {EASE}/></rect>']
+    for i, e in enumerate(EXPERIENCE):
+        y0, d = 8 + i * BH, 0.2 + i * 0.35
+        # timeline node
+        node = f'<circle cx="{TL + .5}" cy="{y0 + 18}" r="5" fill="{t["bg"]}" stroke="{t["accent"]}" stroke-width="2"/>'
+        if e.get("current"):
+            node += (f'<circle cx="{TL + .5}" cy="{y0 + 18}" r="5" fill="none" stroke="{t["accent"]}">'
+                     f'<animate attributeName="r" values="5;14" dur="2.2s" repeatCount="indefinite"/>'
+                     f'<animate attributeName="opacity" values=".8;0" dur="2.2s" repeatCount="indefinite"/></circle>'
+                     f'<circle cx="{TL + .5}" cy="{y0 + 18}" r="2.5" fill="{t["accent"]}"/>')
+        b.append(fadeup(node, d, 0, .6))
+        left = (text(0, y0 + 23, e["dates"][0], 11, t["faint"], "m", 600, 1.6) +
+                text(0, y0 + 41, "→ " + e["dates"][1], 11,
+                     t["accent"] if e.get("current") else t["faint"], "m", 600, 1.6))
+        mid = (text(180, y0 + 26, e["role"], 22, t["fg"], weight=700, ls=-0.4) +
+               text(180, y0 + 50, e["org"].upper(), 11, t["faint"], "m", 500, 1.4))
+        for j, line in enumerate(e["points"]):
+            mid += text(180, y0 + 84 + j * 22, line, 14.5, t["sub"])
+        b.append(fadeup(left + mid, d + .1))
+        for k, (num, label) in enumerate(e["metrics"]):
+            my = y0 + 34 + k * 78
+            b.append(fadeup(text(1000, my, num, 34, t["accent"], weight=700, ls=-1, anchor="end") +
+                            text(1000, my + 22, label, 12, t["sub"], anchor="end"), d + .3 + k * .15, 12))
+            b.append(f'<rect x="1000" y="{my + 34}" width="0" height="1.5" fill="{t["accent"]}" opacity=".6">'
+                     f'<animate attributeName="width" from="0" to="160" begin="{d + .6 + k * .15}s" dur="1.2s" fill="freeze" {EASE}/>'
+                     f'<animate attributeName="x" from="1000" to="840" begin="{d + .6 + k * .15}s" dur="1.2s" fill="freeze" {EASE}/></rect>')
+        if i < len(EXPERIENCE) - 1:
+            b.append(draw_line(180, y0 + BH - 6, 820, t["line"], d + .5, 1.4, 1, .7))
+    return svg(W, H, "".join(b), t)
+
+
 def rows(data, t, label_w=170, row_h=46, sep="   ·   ", size=16):
     W = 1000
     H = row_h * len(data) + 10
@@ -250,7 +303,7 @@ def footer(t):
 def main():
     OUT.mkdir(exist_ok=True)
     for name, t in THEMES.items():
-        files = {"hero": hero(t), "stack": rows(STACK, t), "now": rows(NOW, t), "footer": footer(t)}
+        files = {"hero": hero(t), "experience": experience(t), "stack": rows(STACK, t), "now": rows(NOW, t), "footer": footer(t)}
         for key in SECTIONS:
             files[f"h-{key}"] = header(key, t)
         for p in PROJECTS:

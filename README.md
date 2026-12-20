@@ -1,47 +1,31 @@
-<div align="center">
+<picture><source media="(prefers-color-scheme: dark)" srcset="./assets/hero-dark.svg"><source media="(prefers-color-scheme: light)" srcset="./assets/hero-light.svg"><img src="./assets/hero-light.svg" width="100%" alt="Krishna Shrivastava, AI / ML Engineer. Computer vision and LLM systems, from research paper to running product."></picture>
 
-<img src="./assets/hero.svg" width="100%" alt="Krishna Shrivastav, AI/ML Engineer" />
+I work on computer vision and language-model systems, and I care about the part after the notebook: data pipelines that survive messy datasets, models that run in real time, and interfaces people actually use. Most of what I build is detection, tracking and restoration for real environments (roads, oceans, cameras, aircraft), plus privacy-aware LLM tooling.
 
-<sub>An AI/ML undergrad | Researching & exploring LLMs & Computer Vision | Building projects + communities in AI <a href="https://github.com/MyNeural">@MyNeural</a></sub>
+<picture><source media="(prefers-color-scheme: dark)" srcset="./assets/h-work-dark.svg"><source media="(prefers-color-scheme: light)" srcset="./assets/h-work-light.svg"><img src="./assets/h-work-light.svg" width="100%" alt="01 Selected work"></picture>
 
-<br/><br/>
+<a href="https://github.com/Krishna101010101010/RoadSense-RTDETR"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/p-roadsense-dark.svg"><source media="(prefers-color-scheme: light)" srcset="./assets/p-roadsense-light.svg"><img src="./assets/p-roadsense-light.svg" width="49%" alt="RoadSense: real-time pothole detection and severity scoring with RT-DETR"></picture></a>&nbsp;<a href="https://github.com/Krishna101010101010/Samudrika-Underwater-Image-Enhancement-for-Maritime-Security"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/p-samudrika-dark.svg"><source media="(prefers-color-scheme: light)" srcset="./assets/p-samudrika-light.svg"><img src="./assets/p-samudrika-light.svg" width="49%" alt="Samudrika: underwater image restoration with FUnIE-GAN"></picture></a>
 
-</div>
+<a href="https://github.com/Krishna101010101010/Fidera-Privacy-First-AI-Document-Sharing-Intelligence-Platform.-"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/p-fidera-dark.svg"><source media="(prefers-color-scheme: light)" srcset="./assets/p-fidera-light.svg"><img src="./assets/p-fidera-light.svg" width="49%" alt="Fidera: privacy-first AI document sharing"></picture></a>&nbsp;<a href="https://github.com/Krishna101010101010/Smart-Surveillance-CV"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/p-surveillance-dark.svg"><source media="(prefers-color-scheme: light)" srcset="./assets/p-surveillance-light.svg"><img src="./assets/p-surveillance-light.svg" width="49%" alt="Smart Surveillance: YOLO11, ByteTrack, face ROI and OCR pipeline"></picture></a>
 
-<img src="./assets/h-subject.svg" width="100%" alt="01 subject" />
-<img src="./assets/dossier.svg" width="100%" alt="subject file" />
+<a href="https://github.com/Krishna101010101010/C_se_python_tak_ka_safar_Compiler_Design"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/p-c2python-dark.svg"><source media="(prefers-color-scheme: light)" srcset="./assets/p-c2python-light.svg"><img src="./assets/p-c2python-light.svg" width="49%" alt="c2python: zero-dependency C to Python compiler"></picture></a>&nbsp;<a href="https://github.com/Krishna101010101010/HAL-AR-VR"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/p-aerovision-dark.svg"><source media="(prefers-color-scheme: light)" srcset="./assets/p-aerovision-light.svg"><img src="./assets/p-aerovision-light.svg" width="49%" alt="AeroVision: offline-first AR maintenance assistant"></picture></a>
 
-<img src="./assets/h-projects.svg" width="100%" alt="02 projects" />
-<a href="https://github.com/Krishna101010101010/Fidera-Privacy-First-AI-Document-Sharing-Intelligence-Platform.-"><img src="./assets/p-fidera.svg" width="100%" alt="Fidera" /></a>
-<a href="https://github.com/Krishna101010101010/Samudrika-Underwater-Image-Enhancement-for-Maritime-Security"><img src="./assets/p-samudrika.svg" width="100%" alt="Samudrika" /></a>
-<a href="https://github.com/Krishna101010101010/RoadSense-RTDETR"><img src="./assets/p-roadsense.svg" width="100%" alt="RoadSense-RTDETR" /></a>
-<a href="https://github.com/Krishna101010101010/Grace"><img src="./assets/p-grace.svg" width="100%" alt="GRACE" /></a>
+<sub>Also: <a href="https://github.com/Krishna101010101010/Dil-ki-bimari---Detection"><b>Cardiovascular risk prediction</b></a>, four classifiers compared on 68.5k patient records (ANN at 0.798 ROC-AUC) &nbsp;·&nbsp; <a href="https://github.com/Krishna101010101010/grace-fluid-control"><b>Grace</b></a>, gesture and voice control with MediaPipe &nbsp;·&nbsp; <a href="https://samudrika-underwater-image-enhancem.vercel.app"><b>Samudrika live demo</b></a></sub>
 
-<img src="./assets/h-stack.svg" width="100%" alt="03 stack" />
-<img src="./assets/stack.svg" width="100%" alt="tech stack" />
+<picture><source media="(prefers-color-scheme: dark)" srcset="./assets/h-stack-dark.svg"><source media="(prefers-color-scheme: light)" srcset="./assets/h-stack-light.svg"><img src="./assets/h-stack-light.svg" width="100%" alt="02 Toolkit"></picture>
 
-<img src="./assets/h-stats.svg" width="100%" alt="04 signal" />
+<picture><source media="(prefers-color-scheme: dark)" srcset="./assets/stack-dark.svg"><source media="(prefers-color-scheme: light)" srcset="./assets/stack-light.svg"><img src="./assets/stack-light.svg" width="100%" alt="Languages: Python, C/C++, TypeScript, SQL. ML: PyTorch, TensorFlow, scikit-learn, Ultralytics, OpenCV. LLM: RAG, fine-tuning, Ollama, multimodal models. Systems: FastAPI, Node.js, Next.js, PostgreSQL, MongoDB, Docker. Cloud: AWS, GCP, Linux, Git."></picture>
 
-<div align="center">
+<picture><source media="(prefers-color-scheme: dark)" srcset="./assets/h-now-dark.svg"><source media="(prefers-color-scheme: light)" srcset="./assets/h-now-light.svg"><img src="./assets/h-now-light.svg" width="100%" alt="03 Now"></picture>
 
-<img height="170" src="https://github-readme-stats.vercel.app/api?username=Krishna101010101010&show_icons=true&hide_border=true&bg_color=0A0A0A&title_color=FF3B1F&icon_color=FF3B1F&text_color=E8E6E1&ring_color=FF3B1F" />
-<img height="170" src="https://github-readme-stats.vercel.app/api/top-langs/?username=Krishna101010101010&layout=compact&hide_border=true&bg_color=0A0A0A&title_color=FF3B1F&text_color=E8E6E1&langs_count=6" />
+<picture><source media="(prefers-color-scheme: dark)" srcset="./assets/now-dark.svg"><source media="(prefers-color-scheme: light)" srcset="./assets/now-light.svg"><img src="./assets/now-light.svg" width="100%" alt="Research: reinforcement learning and multimodal LLMs. Building: Grace, a gesture and voice control engine. Open to: AI engineering, ML research, RAG and fine-tuning work."></picture>
 
-<img src="https://github-readme-activity-graph.vercel.app/graph?username=Krishna101010101010&bg_color=0A0A0A&color=E8E6E1&line=FF3B1F&point=E8E6E1&area=true&area_color=FF3B1F&hide_border=true" width="100%" />
+<picture><source media="(prefers-color-scheme: dark)" srcset="./assets/h-contact-dark.svg"><source media="(prefers-color-scheme: light)" srcset="./assets/h-contact-light.svg"><img src="./assets/h-contact-light.svg" width="100%" alt="04 Contact"></picture>
 
-</div>
-
-<img src="./assets/h-contact.svg" width="100%" alt="05 contact" />
-
-<div align="center">
-
-<a href="https://www.linkedin.com/in/krishna-srivastava-the-achiever/"><code>&nbsp;LINKEDIN&nbsp;</code></a>&nbsp;
-<a href="https://x.com/KrishnaShr34553"><code>&nbsp;X&nbsp;</code></a>&nbsp;
-<a href="https://instagram.com/krishna.sunspot"><code>&nbsp;INSTAGRAM&nbsp;</code></a>&nbsp;
-<a href="mailto:krishna.2303604@icloud.com"><code>&nbsp;EMAIL&nbsp;</code></a>&nbsp;
-<a href="https://drive.google.com/file/d/1OUheQggRh8MB9A3HZVNuEZq10iMaHADF/view?usp=sharing"><code>&nbsp;RESUME&nbsp;</code></a>&nbsp;
-<a href="https://github.com/MyNeural"><code>&nbsp;@MyNeural&nbsp;</code></a>
-
-</div>
-
-<img src="./assets/footer.svg" width="100%" alt="end of file" />
+<p>
+<a href="https://www.linkedin.com/in/krishna-srivastava-the-achiever/">LinkedIn</a> &nbsp;·&nbsp;
+<a href="https://x.com/KrishnaShrivast">X</a> &nbsp;·&nbsp;
+<a href="mailto:krishna.2303604@icloud.com">Email</a> &nbsp;·&nbsp;
+<a href="https://drive.google.com/file/d/1OUheQggRh8MB9A3HZVNuEZq10iMaHADF/view?usp=sharing">Résumé</a> &nbsp;·&nbsp;
+<a href="https://github.com/MyNeural">@MyNeural</a>
+</p>

@@ -26,7 +26,7 @@
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/h-now-dark.svg"><source media="(prefers-color-scheme: light)" srcset="./assets/h-now-light.svg"><img src="./assets/h-now-light.svg" width="100%" alt="04 Beyond code"></picture>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="./assets/now-dark.svg"><source media="(prefers-color-scheme: light)" srcset="./assets/now-light.svg"><img src="./assets/now-light.svg" width="100%" alt="B.Tech CSE with AI and ML specialization at Sanskriti University, 2023 to 2027. Represented India at the Harvard Undergraduate Foreign Policy Initiative 2021. International Youth Leader at KECTIL USA, and Technical Mentor at Galgotias University. Building an AI community at MyNeural."></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="./assets/now-dark.svg"><source media="(prefers-color-scheme: light)" srcset="./assets/now-light.svg"><img src="./assets/now-light.svg" width="100%" alt="B.Tech CSE with AI and ML specialization at Sanskriti University. Represented India at the Harvard Undergraduate Foreign Policy Initiative 2021. International Youth Leader at KECTIL USA, and Technical Mentor at Galgotias University. Building an AI community at MyNeural."></picture>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/h-contact-dark.svg"><source media="(prefers-color-scheme: light)" srcset="./assets/h-contact-light.svg"><img src="./assets/h-contact-light.svg" width="100%" alt="05 Contact"></picture>
 

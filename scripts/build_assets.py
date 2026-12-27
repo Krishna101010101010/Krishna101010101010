@@ -82,7 +82,7 @@ SECTIONS = {"exp": ("01", "Experience"), "work": ("02", "Selected work"), "stack
             "now": ("04", "Beyond code"), "contact": ("05", "Contact")}
 
 NOW = [
-    ("EDUCATION", "B.Tech CSE, AI & ML specialization · Sanskriti University, 2023–2027"),
+    ("EDUCATION", "B.Tech CSE, AI & ML specialization · Sanskriti University"),
     ("RECOGNITION", "Represented India, Harvard Undergraduate Foreign Policy Initiative 2021"),
     ("LEADERSHIP", "International Youth Leader, KECTIL USA · Technical Mentor, Galgotias University"),
     ("COMMUNITY", "Building an AI community at @MyNeural"),

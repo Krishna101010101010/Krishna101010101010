@@ -235,16 +235,201 @@ def header(key, t):
     return svg(W, H, "".join(b), t)
 
 
+# ------------------------------------------------------------ card scenes ----
+# Each scene is a looping mini-demo drawn in a BW x BH band at the top of its project card.
+
+BW, BH = 490, 120
+
+
+def cyc(attr, v0, v1, a, b, C, ramp=.3):
+    """Animate attr from v0 to v1 at second a, back to v0 at second b, looping every C seconds."""
+    kt = ";".join(f"{x / C:.4f}" for x in (0, a, a + ramp, b, b + ramp, C))
+    return (f'<animate attributeName="{attr}" values="{v0};{v0};{v1};{v1};{v0};{v0}" keyTimes="{kt}" '
+            f'dur="{C}s" repeatCount="indefinite"/>')
+
+
+def corners(x, y, w, h, color, L=8, sw=1.6):
+    return (f'<path d="M{x} {y + L}V{y}H{x + L}M{x + w - L} {y}H{x + w}V{y + L}M{x + w} {y + h - L}V{y + h}H{x + w - L}'
+            f'M{x + L} {y + h}H{x}V{y + h - L}" fill="none" stroke="{color}" stroke-width="{sw}"/>')
+
+
+def chip(x, y, label, fg, bg, size=9):
+    w = len(label) * size * .62 + 10
+    return (f'<rect x="{x}" y="{y - size - 3}" width="{w:.0f}" height="{size + 6}" rx="2" fill="{bg}"/>'
+            + text(x + 5, y, label, size, fg, "m", 700, .4))
+
+
+def sc_roadsense(t, dark):
+    road, lane = ("#161A20", "#C9D1D9") if dark else ("#E3E6EA", "#FFFFFF")
+    hole = "#05070A" if dark else "#A9AFB8"
+    def strip(ox):
+        g = [f'<rect x="{ox + x}" y="58" width="22" height="3" rx="1" fill="{lane}" opacity=".45"/>' for x in range(0, BW, 44)]
+        g += [f'<rect x="{ox}" y="{y}" width="{BW}" height="2" fill="{lane}" opacity=".3"/>' for y in (12, 106)]
+        for x, y, sev in ((90, 36, "LOW"), (265, 84, "HIGH"), (405, 38, "MED")):
+            g.append(f'<ellipse cx="{ox + x}" cy="{y}" rx="17" ry="8" fill="{hole}" stroke="{t["faint"]}" stroke-width=".6"/>')
+            g.append(f'<g>{corners(ox + x - 28, y - 15, 56, 30, t["accent"])}'
+                     f'<animate attributeName="opacity" values="1;.55;1" dur="1.4s" repeatCount="indefinite"/></g>')
+            g.append(chip(ox + x - 28, y - 18, f"pothole · {sev}", t["bg"], t["accent"], 8))
+        return "".join(g)
+    return (f'<rect width="{BW}" height="{BH}" fill="{road}"/>'
+            f'<g><animateTransform attributeName="transform" type="translate" from="0 0" to="-{BW} 0" dur="8s" '
+            f'repeatCount="indefinite"/>{strip(0)}{strip(BW)}</g>'
+            + text(BW - 12, BH - 8, "RT-DETR · LIVE INFERENCE", 8, t["faint"], "m", 600, 1.2, "end"))
+
+
+def sc_samudrika(t, dark):
+    fish = "".join(
+        f'<g><animateTransform attributeName="transform" type="translate" values="{x0} {y};{x0 + dx} {y + 6};{x0} {y}" '
+        f'dur="{d}s" repeatCount="indefinite"/><ellipse rx="11" ry="5" fill="{c}"/>'
+        f'<path d="M-10 0L-18 -5V5Z" fill="{c}"/><circle cx="6" cy="-1" r="1.2" fill="#06202E"/></g>'
+        for x0, y, dx, d, c in ((120, 44, 60, 9, "#FF9F43"), (300, 70, -70, 11, "#FFD166"), (390, 36, 40, 8, "#FF7F50")))
+    sea = ('<linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1B6A8F"/>'
+           '<stop offset="1" stop-color="#062237"/></linearGradient>'
+           '<filter id="murky" x="0" y="0" width="1" height="1"><feGaussianBlur stdDeviation="2.2"/>'
+           '<feColorMatrix type="matrix" values=".35 .25 0 0 .06  .2 .55 .1 0 .14  .1 .25 .35 0 .1  0 0 0 1 0"/></filter>'
+           f'<g id="sea"><rect width="{BW}" height="{BH}" fill="url(#water)"/>'
+           + "".join(f'<path d="M{x} 0L{x + 40} 0L{x - 30} {BH}L{x - 70} {BH}Z" fill="#FFFFFF" opacity=".06"/>'
+                     for x in (80, 230, 380))
+           + '<path d="M0 104Q60 92 120 102T250 100T380 104T490 98V120H0Z" fill="#0E2C2A"/>'
+           + "".join(f'<path d="M{x} 104q-6 -14 0 -26q6 -12 0 -22" fill="none" stroke="#1F6B4F" stroke-width="3"/>'
+                     for x in (40, 210, 450))
+           + fish + '</g>')
+    x0, x1 = 70, 420
+    return (f'<defs>{sea}<clipPath id="enh"><rect x="{x0}" y="0" width="{BW}" height="{BH}">'
+            f'<animate attributeName="x" values="{x0};{x1};{x0}" dur="8s" calcMode="spline" keyTimes="0;.5;1" '
+            f'keySplines=".45 0 .55 1;.45 0 .55 1" repeatCount="indefinite"/></rect></clipPath></defs>'
+            f'<use href="#sea" filter="url(#murky)"/><use href="#sea" clip-path="url(#enh)"/>'
+            f'<g><animateTransform attributeName="transform" type="translate" values="{x0} 0;{x1} 0;{x0} 0" dur="8s" '
+            f'calcMode="spline" keyTimes="0;.5;1" keySplines=".45 0 .55 1;.45 0 .55 1" repeatCount="indefinite"/>'
+            f'<rect x="-1" width="2" height="{BH}" fill="#FFFFFF" opacity=".9"/>'
+            f'<circle cy="{BH / 2}" r="9" fill="#FFFFFF"/><path d="M-4 {BH / 2 - 3}l-3 3l3 3M4 {BH / 2 - 3}l3 3l-3 3" '
+            f'fill="none" stroke="#062237" stroke-width="1.4"/></g>'
+            + text(12, 18, "RAW", 8, "#FFFFFF", "m", 700, 1.4, extra='opacity=".75"')
+            + text(BW - 12, 18, "ENHANCED · FUnIE-GAN", 8, "#FFFFFF", "m", 700, 1.4, "end", 'opacity=".85"'))
+
+
+def sc_trainguard(t, dark):
+    C, band = 6, ("#0E1218" if dark else "#F1F3F5")
+    fx, fy = 120, 60
+    b = [f'<rect width="{BW}" height="{BH}" fill="{band}"/>',
+         f'<circle cx="{fx}" cy="{fy - 6}" r="24" fill="none" stroke="{t["faint"]}" stroke-width="1.4"/>',
+         f'<path d="M{fx - 42} {BH}q4 -32 42 -34q38 2 42 34" fill="none" stroke="{t["faint"]}" stroke-width="1.4"/>']
+    for k, (x, y) in enumerate(((fx - 9, fy - 10), (fx + 9, fy - 10), (fx, fy - 2), (fx - 7, fy + 7), (fx, fy + 9), (fx + 7, fy + 7))):
+        b.append(f'<circle cx="{x}" cy="{y}" r="1.8" fill="{t["accent"]}" opacity="0">{cyc("opacity", 0, 1, .6 + k * .25, 5.2, C, .15)}</circle>')
+    b.append(corners(fx - 40, fy - 42, 80, 76, t["accent"], 10, 2))
+    b.append(f'<rect x="{fx - 38}" y="{fy - 40}" width="76" height="1.5" fill="{t["accent"]}" opacity=".7">'
+             f'<animate attributeName="y" values="{fy - 40};{fy + 32};{fy - 40}" dur="2.2s" repeatCount="indefinite"/></rect>')
+    for k, seat in enumerate(("coach B2 · seat 34", "coach S4 · seat 12", "coach A1 · seat 07")):
+        y = 34 + k * 26
+        hl = (f'<rect x="232" y="{y - 13}" width="236" height="20" rx="3" fill="{t["accent_soft"]}" stroke="{t["accent"]}" '
+              f'stroke-width=".8" opacity="0">{cyc("opacity", 0, 1, 3.0, 5.4, C, .2)}</rect>' if k == 1 else "")
+        b.append(hl + text(242, y + 1, "TICKET", 8, t["faint"], "m", 700, 1.2) + text(300, y + 1, seat, 10, t["sub"], "m", 500))
+    b.append(f'<g opacity="0">{cyc("opacity", 0, 1, 3.6, 5.4, C, .2)}{chip(fx - 34, fy + 52, "✓ VERIFIED", "#FFFFFF", "#2EA043", 9)}</g>')
+    return "".join(b)
+
+
+def sc_surveillance(t, dark):
+    band = "#0A0E13" if dark else "#EEF1F4"
+    b = [f'<rect width="{BW}" height="{BH}" fill="{band}"/>']
+    b += [f'<rect x="{x}" y="0" width="1" height="{BH}" fill="{t["line"]}" opacity=".6"/>' for x in range(0, BW, 35)]
+    b += [f'<rect x="0" y="{y}" width="{BW}" height="1" fill="{t["line"]}" opacity=".6"/>' for y in range(0, BH, 30)]
+    tracks = [("M30 90C120 20 220 110 330 50S460 30 470 80", t["accent"], 9),
+              ("M470 20C380 70 300 10 200 70S60 100 20 40", "#2F81F7", 11),
+              ("M60 20C150 50 250 30 300 95S420 100 460 60", "#2EA043", 10),
+              ("M250 110C220 70 280 40 240 15", "#D29922", 7)]
+    for k, (d, c, dur) in enumerate(tracks):
+        b.append(f'<path d="{d}" fill="none" stroke="{c}" stroke-width="1" stroke-dasharray="2 4" opacity=".45"/>')
+        b.append(f'<g><animateMotion path="{d}" dur="{dur}s" repeatCount="indefinite"/>'
+                 f'<rect x="-11" y="-11" width="22" height="22" fill="none" stroke="{c}" stroke-width="1.5"/>'
+                 f'<circle r="2.5" fill="{c}"/>{chip(-11, -14, f"ID {k + 1}", "#FFFFFF", c, 7)}</g>')
+    b.append(f'<circle cx="16" cy="14" r="3.5" fill="#F85149">'
+             f'<animate attributeName="opacity" values="1;.2;1" dur="1.2s" repeatCount="indefinite"/></circle>'
+             + text(25, 17, "CAM 02", 8, t["sub"], "m", 700, 1.2)
+             + text(BW - 12, 17, "YOLO11 + BYTETRACK", 8, t["faint"], "m", 700, 1.2, "end"))
+    return "".join(b)
+
+
+def sc_fidera(t, dark):
+    C, band = 8, ("#0E1218" if dark else "#F1F3F5")
+    b = [f'<rect width="{BW}" height="{BH}" fill="{band}"/>',
+         f'<path d="M34 18h40l14 14v70h-54z" fill="{t["card"]}" stroke="{t["faint"]}" stroke-width="1.2"/>',
+         f'<path d="M74 18v14h14" fill="none" stroke="{t["faint"]}" stroke-width="1.2"/>']
+    b += [f'<rect x="42" y="{44 + k * 10}" width="{38 - (k % 2) * 12}" height="3" rx="1.5" fill="{t["line"]}"/>' for k in range(5)]
+    meta = [("author", "Finance Team"), ("gps", "12.97°N 77.59°E"), ("device", "iPhone 15 Pro"), ("created", "2025-09-14 10:42")]
+    for k, (key, val) in enumerate(meta):
+        y, a = 30 + k * 21, .7 + k * .9
+        w = len(val) * 6.6 + 6
+        b.append(f'<g>{cyc("opacity", 1, .35, a + .3, 6.8, C)}'
+                 + text(120, y, key, 10, t["faint"], "m", 600) + text(190, y, val, 11, t["fg"], "m", 500) + '</g>')
+        b.append(f'<rect x="186" y="{y - 4}" width="0" height="1.6" fill="{t["accent"]}">{cyc("width", 0, w, a, 6.8, C, .35)}</rect>')
+    b.append(f'<g opacity="0">{cyc("opacity", 0, 1, 4.6, 6.8, C, .3)}'
+             f'{chip(340, 112, "✓ METADATA STRIPPED", "#FFFFFF", "#2EA043", 9)}</g>')
+    return "".join(b)
+
+
+def sc_c2python(t, dark):
+    C, band = 7, ("#0E1218" if dark else "#F1F3F5")
+    pane = "#0A0D12" if dark else "#FFFFFF"
+    c_src = ["int fib(int n) {", "  if (n < 2) return n;", "  return fib(n-1) + fib(n-2);", "}"]
+    py = ["def fib(n):", "    if n < 2: return n", "    return fib(n-1) + fib(n-2)"]
+    b = [f'<rect width="{BW}" height="{BH}" fill="{band}"/>']
+    for x, name in ((12, "fib.c"), (256, "fib.py")):
+        b.append(f'<rect x="{x}" y="10" width="222" height="100" rx="6" fill="{pane}" stroke="{t["line"]}"/>'
+                 + text(x + 10, 25, name, 8, t["faint"], "m", 700, 1.2))
+    b.append(f'<g>{text(245, 64, "→", 16, t["accent"], anchor="middle")}'
+             f'<animate attributeName="opacity" values="1;.3;1" dur="1.4s" repeatCount="indefinite"/></g>')
+    defs = []
+    for k, line in enumerate(c_src):
+        y = 46 + k * 16
+        a = .5 + k * 1.3
+        b.append(f'<rect x="16" y="{y - 11}" width="214" height="15" rx="2" fill="{t["accent_soft"]}" opacity="0">'
+                 f'{cyc("opacity", 0, 1, a, a + 1.2, C, .15)}</rect>' + text(22, y, line, 10.5, t["sub"], "m", 500, extra='xml:space="preserve"'))
+        if k < len(py):
+            w = len(py[k]) * 6.4 + 4
+            defs.append(f'<clipPath id="py{k}"><rect x="262" y="{y - 12}" height="16" width="0">'
+                        f'{cyc("width", 0, w, a + .2, 6.4, C, .6)}</rect></clipPath>')
+            b.append(f'<g clip-path="url(#py{k})">' + text(266, y, py[k], 10.5, t["fg"], "m", 500, extra='xml:space="preserve"') + '</g>')
+    return f'<defs>{"".join(defs)}</defs>' + "".join(b)
+
+
+SCENES = {"roadsense": sc_roadsense, "samudrika": sc_samudrika, "trainguard": sc_trainguard,
+          "surveillance": sc_surveillance, "fidera": sc_fidera, "c2python": sc_c2python}
+
+
+def odometer(num, right, y, size, color, begin, uid):
+    """Digits roll up into place like an odometer; non-digits sit still. Right-aligned at x=right."""
+    adv = {".": .3, "%": .88, "M": .86}
+    slots = [(ch, adv.get(ch, .6) * size) for ch in num]
+    x, out, LH = right - sum(w for _, w in slots), [], size * 1.25
+    for k, (ch, w) in enumerate(slots):
+        cx = x + w / 2
+        if ch.isdigit():
+            n = 10 + int(ch)
+            digits = "".join(text(cx, y + j * LH, str(j % 10), size, color, weight=700, anchor="middle") for j in range(n + 1))
+            out.append(f'<clipPath id="{uid}{k}"><rect x="{x - 2}" y="{y - size}" width="{w + 4}" height="{size * 1.2}"/></clipPath>'
+                       f'<g clip-path="url(#{uid}{k})"><g><animateTransform attributeName="transform" type="translate" '
+                       f'from="0 0" to="0 -{n * LH:.1f}" begin="{begin + k * .08:.2f}s" dur="{1.6 + k * .18:.2f}s" '
+                       f'fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".12 .8 .2 1"/>{digits}</g></g>')
+        else:
+            out.append(text(cx, y, ch, size, color, weight=700, anchor="middle"))
+        x += w
+    return "".join(out)
+
+
 def card(p, t, idx):
-    W, H = 490, 230
+    W, H = 490, 230 + BH
     i = int(p["n"]) - 1
-    inner = [f'<rect x=".5" y=".5" width="{W-1}" height="{H-1}" rx="10" fill="{t["card"]}" stroke="{t["line"]}"/>',
-             # light tracing the border; each card offset so they never move in sync
-             f'<rect x=".5" y=".5" width="{W-1}" height="{H-1}" rx="10" fill="none" stroke="url(#trace)" '
+    # light tracing the border; each card offset so they never move in sync
+    trace = (f'<rect x=".5" y=".5" width="{W-1}" height="{H-1}" rx="10" fill="none" stroke="url(#trace)" '
              f'stroke-width="1.5" stroke-linecap="round" pathLength="100" stroke-dasharray="14 86">'
              f'<animate attributeName="stroke-dashoffset" from="100" to="0" dur="9s" begin="-{i * 1.5}s" '
-             f'repeatCount="indefinite"/></rect>',
-             text(26, 40, p["n"], 12, t["accent"], "m", 600, 1),
+             f'repeatCount="indefinite"/></rect>')
+    frame = [f'<rect x=".5" y=".5" width="{W-1}" height="{H-1}" rx="10" fill="{t["card"]}" stroke="{t["line"]}"/>',
+             f'<clipPath id="bandclip"><rect x="1" y="1" width="{W-2}" height="24" rx="9.5"/>'
+             f'<rect x="1" y="12" width="{W-2}" height="{BH - 12}"/></clipPath>',
+             f'<g clip-path="url(#bandclip)">{SCENES[p["slug"]](t, t["bg"] == THEMES["dark"]["bg"])}</g>',
+             f'<rect x="0" y="{BH}" width="{W}" height="1" fill="{t["line"]}"/>']
+    inner = [text(26, 40, p["n"], 12, t["accent"], "m", 600, 1),
              text(54, 40, p["kind"], 11, t["faint"], "m", 500, 1.6),
              f'<g>{text(W - 26, 42, "↗", 20, t["sub"], anchor="end")}'
              f'<animateTransform attributeName="transform" type="translate" values="0 0;0 0;3 -3;0 0" '
@@ -270,7 +455,8 @@ def card(p, t, idx):
     defs = (f'<defs><linearGradient id="trace" x1="0" y1="0" x2="1" y2="1">'
             f'<stop offset="0" stop-color="{t["accent"]}"/><stop offset="1" stop-color="{t["sheen"]}"/>'
             f'</linearGradient></defs>')
-    return svg(W, H, defs + fadeup("".join(inner), 0.1 + idx * 0.08, 16), t)
+    body = "".join(frame) + f'<g transform="translate(0 {BH})">{"".join(inner)}</g>' + trace
+    return svg(W, H, defs + fadeup(body, 0.1 + idx * 0.08, 16), t)
 
 
 def experience(t):
@@ -298,7 +484,7 @@ def experience(t):
         b.append(fadeup(left + mid, d + .1))
         for k, (num, label) in enumerate(e["metrics"]):
             my = y0 + 34 + k * 78
-            b.append(fadeup(text(1000, my, num, 34, t["accent"], weight=700, ls=-1, anchor="end") +
+            b.append(fadeup(odometer(num, 1000, my, 34, t["accent"], d + .3 + k * .15, f"o{i}{k}x") +
                             text(1000, my + 22, label, 12, t["sub"], anchor="end"), d + .3 + k * .15, 12))
             b.append(f'<rect x="1000" y="{my + 34}" width="0" height="1.5" fill="{t["accent"]}" opacity=".6">'
                      f'<animate attributeName="width" from="0" to="160" begin="{d + .6 + k * .15}s" dur="1.2s" fill="freeze" {EASE}/>'

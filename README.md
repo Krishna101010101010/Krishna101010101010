@@ -4,7 +4,7 @@ I'm an AI/ML engineer working across generative AI, cyber intelligence and data 
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/h-exp-dark.svg"><source media="(prefers-color-scheme: light)" srcset="./assets/h-exp-light.svg"><img src="./assets/h-exp-light.svg" width="100%" alt="01 Experience"></picture>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="./assets/experience-dark.svg"><source media="(prefers-color-scheme: light)" srcset="./assets/experience-light.svg"><img src="./assets/experience-light.svg" width="100%" alt="AI Engineer Intern at xIoTz, Sep 2025 to present: SOC AI platform, LLM security-reporting pipeline that cut report time by 95%, and OrgIntel360 targeting 40M companies. Machine Learning Research Intern at Ganpat University, May to Aug 2025: dual-branch Vision Transformer reaching 98.9% and 97.0% validation accuracy."></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="./assets/experience-dark.svg"><source media="(prefers-color-scheme: light)" srcset="./assets/experience-light.svg"><img src="./assets/experience-light.svg" width="100%" alt="AI Engineer at xIoTz, Sep 2025 to present: SOC AI platform, LLM security-reporting pipeline that cut report time by 95%, and OrgIntel360 targeting 40M companies. Machine Learning Research at Ganpat University, May to Aug 2025: dual-branch Vision Transformer reaching 98.9% and 97.0% validation accuracy."></picture>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/h-work-dark.svg"><source media="(prefers-color-scheme: light)" srcset="./assets/h-work-light.svg"><img src="./assets/h-work-light.svg" width="100%" alt="02 Selected work"></picture>
 

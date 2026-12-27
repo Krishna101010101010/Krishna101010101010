@@ -24,17 +24,17 @@ THEMES = {
 NAME = "Krishna Shrivastava"
 ROLE = "AI / ML Engineer"
 TAGLINE = "LLM intelligence pipelines, computer vision and data systems that ship."
-META = ["AI Engineer Intern · xIoTz", "ML research · Ganpat University", "B.Tech AI & ML"]
+META = ["AI Engineer · xIoTz", "ML research · Ganpat University", "B.Tech AI & ML"]
 
 EXPERIENCE = [
-    dict(dates=("SEP 2025", "PRESENT"), role="AI Engineer Intern", org="xIoTz Private Limited · Bengaluru",
+    dict(dates=("SEP 2025", "PRESENT"), role="AI Engineer", org="xIoTz Private Limited · Bengaluru",
          points=["SOC AI platform across SOC, NOC, CSPM, EDR, NDR and vulnerability",
                  "workflows, with Gemini, Llama, DeepSeek and Ollama for investigation.",
                  "LLM security-reporting pipeline: KPI dashboards to executive PDFs.",
                  "OrgIntel360: PostgreSQL entity resolution and LLM extraction at scale."],
          metrics=[("95%", "less time per security report"), ("40M", "companies, platform coverage target")],
          current=True),
-    dict(dates=("MAY 2025", "AUG 2025"), role="Machine Learning Research Intern", org="Ganpat University · Mehsana",
+    dict(dates=("MAY 2025", "AUG 2025"), role="Machine Learning Research", org="Ganpat University · Mehsana",
          points=["Dual-branch Vision Transformer for guava and apple leaf disease",
                  "classification, with attention-based feature fusion.",
                  "Benchmarked against SVM, KNN, Random Forest and ResNet-50;",

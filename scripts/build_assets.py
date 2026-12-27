@@ -271,7 +271,7 @@ def aurora(t, dark):
 MODEL_ID = "krishna-shrivastava/ai-ml-engineer"
 MODEL_TAGS = ["computer-vision", "llm", "rag", "cyber-intelligence", "data-engineering", "pytorch"]
 MODEL_ROWS = [
-    ("BASE", "B.Tech CSE, AI & ML · Sanskriti University '27"),
+    ("BASE", "B.Tech CSE, AI & ML · Sanskriti University"),
     ("FINE-TUNED ON", "SIEM telemetry, company intel at scale, ViT research"),
     ("INTENDED USE", "LLM pipelines, computer vision, data & ML systems"),
     ("DEPLOYED AT", "xIoTz · Bengaluru"),
@@ -344,6 +344,76 @@ def model_card(t):
                    f'<animate attributeName="opacity" values="1;0;1" dur="1.1s" calcMode="discrete" begin="1.6s" '
                    f'repeatCount="indefinite"/></rect>')
     b.append(fadeup("".join(snippet), .9, 10))
+    return svg(W, H, "".join(b), t)
+
+
+# embedding map: (label, kind, x, y); kind P = project, W = work at xIoTz/Ganpat
+EMBED_POINTS = [
+    ("RoadSense", "P", 168, 150), ("Smart Surveillance", "P", 262, 128), ("TrainGuard", "P", 150, 232),
+    ("Samudrika", "P", 288, 212), ("ViT leaf-disease research", "W", 196, 296), ("AeroVision", "P", 348, 262),
+    ("Grace", "P", 500, 176),
+    ("SOC AI platform", "W", 700, 128), ("AI security reports", "W", 838, 152), ("Fidera", "P", 716, 226),
+    ("OrgIntel360", "W", 742, 320),
+    ("CVD risk prediction", "P", 470, 334), ("IgG ML pipeline", "P", 588, 384), ("c2python", "P", 404, 392),
+]
+EMBED_CLUSTERS = [("VISION", 238, 212, 150, 112), ("LLM · SECURITY", 772, 182, 128, 88),
+                  ("DATA · SYSTEMS", 560, 360, 220, 64)]
+EMBED_QUERIES = [("real-time detection on video", 214, 186), ("LLM over security logs", 770, 176),
+                 ("data pipelines at scale", 600, 352)]
+
+
+def embedding(t):
+    """Projects as points in a 2-D embedding: scattered start, converge into clusters, then kNN queries."""
+    import random
+    rnd = random.Random(11)
+    W, H, A, N = 1000, 460, t["accent"], t["faint"]
+    b = [f'<rect x=".5" y=".5" width="{W-1}" height="{H-1}" rx="12" fill="{t["card"]}" stroke="{t["line"]}"/>',
+         text(28, 34, "PROJECT EMBEDDINGS · 2-D PROJECTION", 10.5, N, "m", 700, 1.4)]
+    legend = (f'<circle cx="{W - 232}" cy="30" r="4" fill="{A}"/>' + text(W - 222, 34, "project", 10.5, N, "m", 500)
+              + f'<path d="M{W - 152} 25l5 5l-5 5l-5 -5z" fill="none" stroke="{A}" stroke-width="1.4"/>'
+              + text(W - 140, 34, "work", 10.5, N, "m", 500)
+              + f'<circle cx="{W - 88}" cy="30" r="1.6" fill="{N}"/>' + text(W - 80, 34, "skill", 10.5, N, "m", 500))
+    b.append(fadeup(legend, .1))
+    # cluster hulls, labels and a cloud of skill-token dots, revealed after points settle
+    cl = []
+    for name, cx, cy, rx, ry in EMBED_CLUSTERS:
+        cl.append(f'<ellipse cx="{cx}" cy="{cy}" rx="{rx}" ry="{ry}" fill="{t["accent_soft"]}" stroke="{A}" '
+                  f'stroke-width=".8" stroke-dasharray="3 5" opacity=".7"/>')
+        cl.append(text(cx, cy - ry - 8, name, 10.5, A, "m", 700, 1.6, "middle"))
+        for _ in range(26):
+            dx, dy = rnd.gauss(0, rx * .42), rnd.gauss(0, ry * .42)
+            cl.append(f'<circle cx="{cx + dx:.1f}" cy="{cy + dy:.1f}" r="1.5" fill="{N}" opacity=".55"/>')
+    b.append(fadeup("".join(cl), 2.4, 0, 1.2))
+    # points: start scattered, settle into place, then drift gently
+    settle = 'calcMode="spline" keyTimes="0;1" keySplines=".2 .8 .2 1"'
+    for i, (label, kind, x, y) in enumerate(EMBED_POINTS):
+        sx, sy = rnd.uniform(40, W - 40), rnd.uniform(60, H - 30)
+        mark = (f'<circle r="5" fill="{A}"/>' if kind == "P" else
+                f'<path d="M0 -6l6 6l-6 6l-6 -6z" fill="{t["card"]}" stroke="{A}" stroke-width="1.6"/>')
+        right = x < 800
+        lab = text(10 if right else -10, 4, label, 12.5, t["fg"], anchor="start" if right else "end")
+        b.append(f'<g transform="translate({x} {y})"><g>'
+                 f'<animateTransform attributeName="transform" type="translate" values="0 0;{rnd.uniform(-3, 3):.1f} {rnd.uniform(-3, 3):.1f};0 0" '
+                 f'dur="{rnd.uniform(5, 8):.1f}s" begin="2.6s" repeatCount="indefinite"/><g>'
+                 f'<animateTransform attributeName="transform" type="translate" from="{sx - x:.1f} {sy - y:.1f}" to="0 0" '
+                 f'begin="{.3 + i * .04:.2f}s" dur="2.2s" fill="freeze" {settle}/>{mark}'
+                 f'<g opacity="0"><set attributeName="opacity" to="1" begin="{2.5 + i * .05:.2f}s"/>{lab}</g></g></g></g>')
+    # kNN queries hop between clusters once everything has settled
+    C, SLOT, q = 9, 3, []
+    for h, (qtext, qx, qy) in enumerate(EMBED_QUERIES):
+        a, e = h * SLOT + .2, h * SLOT + 2.2
+        near = sorted(EMBED_POINTS, key=lambda pnt: (pnt[2] - qx) ** 2 + (pnt[3] - qy) ** 2)[:3]
+        g = [f'<line x1="{qx}" y1="{qy}" x2="{px}" y2="{py}" stroke="{t["fg"]}" stroke-width="1" stroke-dasharray="3 3" opacity=".55"/>'
+             f'<circle cx="{px}" cy="{py}" r="10" fill="none" stroke="{A}" stroke-width="1.2"/>' for _, _, px, py in near]
+        g.append(f'<circle cx="{qx}" cy="{qy}" r="4" fill="{t["fg"]}"/>'
+                 f'<circle cx="{qx}" cy="{qy}" r="4" fill="none" stroke="{t["fg"]}">'
+                 f'<animate attributeName="r" values="4;14" dur="1.2s" repeatCount="indefinite"/>'
+                 f'<animate attributeName="opacity" values=".8;0" dur="1.2s" repeatCount="indefinite"/></circle>')
+        g.append(text(28, H - 22, "QUERY", 10.5, N, "m", 700, 1.4)
+                 + text(84, H - 22, f"“{qtext}”", 12.5, t["fg"], "m", 500)
+                 + text(W - 28, H - 22, "k = 3 · cosine", 10.5, N, "m", 500, .3, "end"))
+        q.append(f'<g opacity="0">{cyc("opacity", 0, 1, a, e, C, .4)}{"".join(g)}</g>')
+    b.append(f'<g opacity="0"><set attributeName="opacity" to="1" begin="3.2s"/>{"".join(q)}</g>')
     return svg(W, H, "".join(b), t)
 
 
@@ -746,7 +816,7 @@ def contact(t):
 def main():
     OUT.mkdir(exist_ok=True)
     for name, t in THEMES.items():
-        files = {"aurora": aurora(t, name == "dark"), "hero": hero(t), "model": model_card(t), "experience": experience(t), "stack": rows(STACK, t), "now": rows(NOW, t), "contact": contact(t)}
+        files = {"aurora": aurora(t, name == "dark"), "hero": hero(t), "model": model_card(t), "embedding": embedding(t), "experience": experience(t), "stack": rows(STACK, t), "now": rows(NOW, t), "contact": contact(t)}
         for key in SECTIONS:
             files[f"h-{key}"] = header(key, t)
         for p in PROJECTS:

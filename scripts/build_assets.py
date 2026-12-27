@@ -271,6 +271,80 @@ def rows(data, t, label_w=170, row_h=46, sep="   ·   ", size=16):
     return svg(W, H, "".join(b), t)
 
 
+# ANSI Shadow-style letters for the contact banner
+GLYPHS = {
+    "L": ["██╗     ", "██║     ", "██║     ", "██║     ", "███████╗", "╚══════╝"],
+    "E": ["███████╗", "██╔════╝", "█████╗  ", "██╔══╝  ", "███████╗", "╚══════╝"],
+    "T": ["████████╗", "╚══██╔══╝", "   ██║   ", "   ██║   ", "   ██║   ", "   ╚═╝   "],
+    "'": ["██╗", "██║", "╚═╝", "   ", "   ", "   "],
+    "S": ["███████╗", "██╔════╝", "███████╗", "╚════██║", "███████║", "╚══════╝"],
+    "A": [" █████╗ ", "██╔══██╗", "███████║", "██╔══██║", "██║  ██║", "╚═╝  ╚═╝"],
+    "K": ["██╗  ██╗", "██║ ██╔╝", "█████╔╝ ", "██╔═██╗ ", "██║  ██╗", "╚═╝  ╚═╝"],
+    " ": ["  "] * 6,
+}
+BANNER = "LET'S TALK"
+
+TERMINAL = [
+    ("$ ", "whoami"),
+    ("", "Krishna Shrivastava · AI / ML Engineer · Bengaluru, India"),
+    ("$ ", "cat contact.txt"),
+    ("", "  linkedin    in/krishna-srivastava-the-achiever"),
+    ("", "  x           @KrishnaShrivast"),
+    ("", "  email       krishna.foundersclub@gmail.com"),
+    ("", "  community   github.com/MyNeural"),
+]
+
+
+def contact(t):
+    W, H, CW = 1000, 494, 10.8           # CW: forced advance per character
+    rows = ["".join(GLYPHS[c][r] for c in BANNER) for r in range(6)]
+    n = max(len(r) for r in rows)
+    b = [f'<defs><linearGradient id="ascii" x1="0" y1="0" x2="1" y2="0">'
+         f'<stop offset="0" stop-color="{t["accent"]}"/><stop offset="1" stop-color="{t["sheen"]}"/></linearGradient></defs>',
+         f'<rect x=".5" y=".5" width="{W-1}" height="{H-1}" rx="12" fill="{t["card"]}" stroke="{t["line"]}"/>',
+         f'<rect x=".5" y="40" width="{W-1}" height="1" fill="{t["line"]}"/>']
+    for k, c in enumerate(("#FF5F57", "#FEBC2E", "#28C840")):
+        b.append(f'<circle cx="{24 + k * 20}" cy="20.5" r="6" fill="{c}" opacity=".85"/>')
+    b.append(text(W / 2, 25, "~/contact — zsh", 12, t["faint"], "m", 500, 0.5, "middle"))
+    # banner: every row padded to the same length and pinned with textLength, so columns
+    # line up even when a viewer's font draws box glyphs at a different width
+    x0 = (W - n * CW) / 2
+    for r, row in enumerate(rows):
+        b.append(fadeup(
+            f'<text class="m" x="{x0}" y="{86 + r * 20}" font-size="18" fill="url(#ascii)" '
+            f'xml:space="preserve" textLength="{n * CW}" lengthAdjust="spacingAndGlyphs">{escape(row.ljust(n))}</text>',
+            0.15 + r * 0.08, 6, .7))
+    # terminal lines type in one after another
+    y, start, clips = 252, 0.9, []
+    for i, (prompt, body) in enumerate(TERMINAL):
+        full = prompt + body
+        w = len(full) * 8.4 + 4
+        dur = max(0.25, len(full) * 0.025) if prompt else 0.35
+        clips.append(f'<clipPath id="c{i}"><rect x="40" y="{y - 16}" height="22" width="0">'
+                     f'<animate attributeName="width" from="0" to="{w}" begin="{start:.2f}s" dur="{dur:.2f}s" '
+                     f'fill="freeze"/></rect></clipPath>')
+        line = (text(40, y, prompt, 14, t["accent"], "m", 700) if prompt else "")
+        if prompt:
+            line += text(40 + len(prompt) * 8.4, y, body, 14, t["fg"], "m", 500)
+        elif body.startswith("  "):
+            key, val = body.split(None, 1)
+            line += text(40 + 2 * 8.4, y, key, 14, t["faint"], "m", 500)
+            line += text(40 + 14 * 8.4, y, val, 14, t["fg"], "m", 500)
+        else:
+            line += text(40, y, body, 14, t["sub"], "m", 500)
+        b.append(f'<g clip-path="url(#c{i})">{line}</g>')
+        start += dur + (0.35 if prompt else 0.12)
+        y += 28 if i in (1,) else 26
+    b.insert(0, "<defs>" + "".join(clips) + "</defs>")
+    # final prompt with a blinking cursor
+    b.append(f'<g opacity="0"><set attributeName="opacity" to="1" begin="{start:.2f}s"/>'
+             + text(40, y + 6, "$", 14, t["accent"], "m", 700) +
+             f'<rect x="{40 + 2 * 8.4}" y="{y - 8}" width="8.4" height="17" fill="{t["fg"]}">'
+             f'<animate attributeName="opacity" values="1;0;1" dur="1.1s" calcMode="discrete" '
+             f'repeatCount="indefinite"/></rect></g>')
+    return svg(W, H, "".join(b), t)
+
+
 def footer(t):
     import math
     W, H, mid = 1000, 120, 46
@@ -303,7 +377,7 @@ def footer(t):
 def main():
     OUT.mkdir(exist_ok=True)
     for name, t in THEMES.items():
-        files = {"hero": hero(t), "experience": experience(t), "stack": rows(STACK, t), "now": rows(NOW, t), "footer": footer(t)}
+        files = {"hero": hero(t), "experience": experience(t), "stack": rows(STACK, t), "now": rows(NOW, t), "footer": footer(t), "contact": contact(t)}
         for key in SECTIONS:
             files[f"h-{key}"] = header(key, t)
         for p in PROJECTS:

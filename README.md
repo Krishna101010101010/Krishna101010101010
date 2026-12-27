@@ -18,6 +18,8 @@ I'm an AI/ML engineer working across generative AI, cyber intelligence and data 
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/h-stack-dark.svg"><source media="(prefers-color-scheme: light)" srcset="./assets/h-stack-light.svg"><img src="./assets/h-stack-light.svg" width="100%" alt="03 Toolkit"></picture>
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://skillicons.dev/icons?i=python,pytorch,tensorflow,sklearn,opencv,js,bash,postgres,redis,elasticsearch,docker,aws,azure,cloudflare,linux,git,github,vscode&perline=18&theme=dark"><source media="(prefers-color-scheme: light)" srcset="https://skillicons.dev/icons?i=python,pytorch,tensorflow,sklearn,opencv,js,bash,postgres,redis,elasticsearch,docker,aws,azure,cloudflare,linux,git,github,vscode&perline=18&theme=light"><img src="https://skillicons.dev/icons?i=python,pytorch,tensorflow,sklearn,opencv,js,bash,postgres,redis,elasticsearch,docker,aws,azure,cloudflare,linux,git,github,vscode&perline=18&theme=light" width="100%" alt="Python, PyTorch, TensorFlow, scikit-learn, OpenCV, JavaScript, Bash, PostgreSQL, Redis, Elasticsearch, Docker, AWS, Azure, Cloudflare, Linux, Git, GitHub, VS Code"></picture>
+
 <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/stack-dark.svg"><source media="(prefers-color-scheme: light)" srcset="./assets/stack-light.svg"><img src="./assets/stack-light.svg" width="100%" alt="Languages: Python, SQL, PySpark, JavaScript, Shell. ML: PyTorch, TensorFlow, scikit-learn, XGBoost, Transformers. GenAI: RAG, LangChain, LlamaIndex, Ollama, Gemini, fine-tuning. Vision: OpenCV, YOLO, Vision Transformers, U-Net, ONNX Runtime. Data and MLOps: Databricks, MLflow, PostgreSQL, Redis, Elasticsearch, FAISS. Cloud: AWS, Azure, Cloudflare, Docker, Playwright."></picture>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/h-now-dark.svg"><source media="(prefers-color-scheme: light)" srcset="./assets/h-now-light.svg"><img src="./assets/h-now-light.svg" width="100%" alt="04 Beyond code"></picture>
@@ -26,7 +28,9 @@ I'm an AI/ML engineer working across generative AI, cyber intelligence and data 
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/h-contact-dark.svg"><source media="(prefers-color-scheme: light)" srcset="./assets/h-contact-light.svg"><img src="./assets/h-contact-light.svg" width="100%" alt="05 Contact"></picture>
 
-<p>
+<picture><source media="(prefers-color-scheme: dark)" srcset="./assets/contact-dark.svg"><source media="(prefers-color-scheme: light)" srcset="./assets/contact-light.svg"><img src="./assets/contact-light.svg" width="100%" alt="Let's talk. LinkedIn: in/krishna-srivastava-the-achiever. X: @KrishnaShrivast. Email: krishna.foundersclub@gmail.com. Community: github.com/MyNeural."></picture>
+
+<p align="center">
 <a href="https://www.linkedin.com/in/krishna-srivastava-the-achiever/">LinkedIn</a> &nbsp;·&nbsp;
 <a href="https://x.com/KrishnaShrivast">X</a> &nbsp;·&nbsp;
 <a href="mailto:krishna.foundersclub@gmail.com">Email</a> &nbsp;·&nbsp;

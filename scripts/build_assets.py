@@ -268,6 +268,85 @@ def aurora(t, dark):
             f'<style>.s{{font-family:{SANS}}}.m{{font-family:{MONO}}}</style>{inner}</svg>\n')
 
 
+MODEL_ID = "krishna-shrivastava/ai-ml-engineer"
+MODEL_TAGS = ["computer-vision", "llm", "rag", "cyber-intelligence", "data-engineering", "pytorch"]
+MODEL_ROWS = [
+    ("BASE", "B.Tech CSE, AI & ML · Sanskriti University '27"),
+    ("FINE-TUNED ON", "SIEM telemetry, company intel at scale, ViT research"),
+    ("INTENDED USE", "LLM pipelines, computer vision, data & ML systems"),
+    ("DEPLOYED AT", "xIoTz · Bengaluru"),
+    ("OUT OF SCOPE", "Demos that never leave the notebook"),
+    ("LIMITATIONS", "Turns every problem into a pipeline"),
+    ("LICENSE", "open-collab · DMs open"),
+]
+MODEL_EVAL = [("Report time saved", "95%", .95), ("ViT val. accuracy (guava)", "98.9%", .989),
+              ("F1, all disease classes", "0.98+", .98)]
+
+
+def model_card(t):
+    """About-me written as an ML model card: header, metadata, evaluation bars, usage snippet."""
+    W, H, A = 1000, 520, t["accent"]
+    b = [f'<rect x=".5" y=".5" width="{W-1}" height="{H-1}" rx="12" fill="{t["card"]}" stroke="{t["line"]}"/>']
+    # header: cube icon, model id, version
+    cube = (f'<g transform="translate(34 40)" fill="none" stroke="{A}" stroke-width="1.6" stroke-linejoin="round">'
+            f'<path d="M0 -12L11 -6V7L0 13L-11 7V-6Z"/><path d="M-11 -6L0 0L11 -6M0 0V13"/></g>')
+    b.append(fadeup(cube + text(58, 46, MODEL_ID, 19, t["fg"], "m", 700, -.2)
+                    + f'<rect x="{W - 118}" y="29" width="90" height="22" rx="11" fill="{t["accent_soft"]}" stroke="{A}" stroke-width=".8"/>'
+                    + text(W - 73, 44, "v2026.12", 11, A, "m", 700, .6, "middle"), .1))
+    # tags
+    x, tags = 28, []
+    for tg in MODEL_TAGS:
+        w = mono_w(tg, 11, .3) + 22
+        tags.append(f'<rect x="{x}" y="66" width="{w:.0f}" height="24" rx="6" fill="none" stroke="{t["line"]}"/>'
+                    + f'<circle cx="{x + 10}" cy="78" r="2.5" fill="{A}" opacity=".8"/>'
+                    + text(x + 17, 82, tg, 11, t["sub"], "m", 500, .3))
+        x += w + 8
+    b.append(fadeup("".join(tags), .25))
+    b.append(draw_line(28, 108, W - 56, t["line"], .3, 1.4))
+    # metadata table
+    for i, (k, v) in enumerate(MODEL_ROWS):
+        y = 142 + i * 34
+        row = text(28, y, k, 10.5, t["faint"], "m", 700, 1.4) + text(176, y, v, 14.5, t["fg"] if i < 4 else t["sub"])
+        if i < len(MODEL_ROWS) - 1:
+            row += f'<rect x="28" y="{y + 13}" width="572" height="1" fill="{t["line"]}" opacity=".6"/>'
+        b.append(fadeup(row, .4 + i * .07, 8))
+    # evaluation panel
+    px, pw = 636, 336
+    ev = [f'<rect x="{px}" y="124" width="{pw}" height="236" rx="10" fill="{t["bg"]}" stroke="{t["line"]}"/>',
+          text(px + 20, 150, "EVALUATION", 10.5, t["faint"], "m", 700, 1.4),
+          text(px + pw - 20, 150, "held-out · real work", 10, t["faint"], "m", 500, .3, "end")]
+    for i, (label, val, frac) in enumerate(MODEL_EVAL):
+        y = 190 + i * 58
+        ev.append(text(px + 20, y, label, 13, t["sub"]) + text(px + pw - 20, y, val, 18, A, weight=700, anchor="end"))
+        ev.append(f'<rect x="{px + 20}" y="{y + 12}" width="{pw - 40}" height="4" rx="2" fill="{t["line"]}"/>')
+        ev.append(f'<rect x="{px + 20}" y="{y + 12}" width="0" height="4" rx="2" fill="{A}">'
+                  f'<animate attributeName="width" from="0" to="{(pw - 40) * frac:.1f}" begin="{.8 + i * .2:.1f}s" '
+                  f'dur="1.6s" fill="freeze" {EASE}/></rect>')
+    b.append(fadeup("".join(ev), .5, 10))
+    # usage snippet with simple syntax colouring
+    uy = 388
+    kw, st, fn_, cm = A, t["sheen"] if t["bg"] == THEMES["dark"]["bg"] else "#B4400F", t["fg"], t["faint"]
+    def code(y, parts):
+        spans = "".join(f'<tspan fill="{c}">{escape(s_)}</tspan>' for s_, c in parts)
+        return f'<text class="m" x="48" y="{y}" font-size="13" xml:space="preserve">{spans}</text>'
+    snippet = [f'<rect x="28" y="{uy}" width="{W - 56}" height="108" rx="10" fill="{t["bg"]}" stroke="{t["line"]}"/>',
+               text(48, uy + 24, "USAGE", 10.5, t["faint"], "m", 700, 1.4),
+               text(W - 48, uy + 24, "python", 10, t["faint"], "m", 500, .3, "end"),
+               code(uy + 52, [("from ", kw), ("talent ", fn_), ("import ", kw), ("Engineer", fn_)]),
+               code(uy + 72, [("model ", fn_), ("= ", cm), ("Engineer", fn_), (".from_pretrained(", fn_),
+                              (f'"{MODEL_ID}"', st), (")", fn_)]),
+               code(uy + 92, [("model", fn_), (".ship(", fn_), ('"LLM pipeline"', st), (", eval=", fn_),
+                              ("True", kw), (", deploy=", fn_), ("True", kw), (")", fn_),
+                              ("   # → production, not a notebook", cm)])]
+    last = len('model.ship("LLM pipeline", eval=True, deploy=True)   # → production, not a notebook')
+    snippet.append(f'<rect x="{48 + 7.8 * (last + 1)}" y="{uy + 81}" width="7.5" height="15" fill="{t["fg"]}" opacity="0">'
+                   f'<set attributeName="opacity" to="1" begin="1.6s"/>'
+                   f'<animate attributeName="opacity" values="1;0;1" dur="1.1s" calcMode="discrete" begin="1.6s" '
+                   f'repeatCount="indefinite"/></rect>')
+    b.append(fadeup("".join(snippet), .9, 10))
+    return svg(W, H, "".join(b), t)
+
+
 def header(key, t):
     n, label = SECTIONS[key]
     W, H = 1000, 70
@@ -667,7 +746,7 @@ def contact(t):
 def main():
     OUT.mkdir(exist_ok=True)
     for name, t in THEMES.items():
-        files = {"aurora": aurora(t, name == "dark"), "hero": hero(t), "experience": experience(t), "stack": rows(STACK, t), "now": rows(NOW, t), "contact": contact(t)}
+        files = {"aurora": aurora(t, name == "dark"), "hero": hero(t), "model": model_card(t), "experience": experience(t), "stack": rows(STACK, t), "now": rows(NOW, t), "contact": contact(t)}
         for key in SECTIONS:
             files[f"h-{key}"] = header(key, t)
         for p in PROJECTS:

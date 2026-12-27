@@ -28,14 +28,4 @@ I'm an AI/ML engineer working across generative AI, cyber intelligence and data 
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/h-contact-dark.svg"><source media="(prefers-color-scheme: light)" srcset="./assets/h-contact-light.svg"><img src="./assets/h-contact-light.svg" width="100%" alt="05 Contact"></picture>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="./assets/contact-dark.svg"><source media="(prefers-color-scheme: light)" srcset="./assets/contact-light.svg"><img src="./assets/contact-light.svg" width="100%" alt="Let's talk. LinkedIn: in/krishna-srivastava-the-achiever. X: @KrishnaShrivast. Email: krishna.foundersclub@gmail.com. Community: github.com/MyNeural."></picture>
-
-<p align="center">
-<a href="https://www.linkedin.com/in/krishna-srivastava-the-achiever/">LinkedIn</a> &nbsp;·&nbsp;
-<a href="https://x.com/KrishnaShrivast">X</a> &nbsp;·&nbsp;
-<a href="mailto:krishna.foundersclub@gmail.com">Email</a> &nbsp;·&nbsp;
-<a href="https://drive.google.com/file/d/1BB5wQ4gv_rg8WesCNdK-GllW4tN4B1Tl/view?usp=sharing">Résumé</a> &nbsp;·&nbsp;
-<a href="https://github.com/MyNeural">@MyNeural</a>
-</p>
-
-<picture><source media="(prefers-color-scheme: dark)" srcset="./assets/footer-dark.svg"><source media="(prefers-color-scheme: light)" srcset="./assets/footer-light.svg"><img src="./assets/footer-light.svg" width="100%" alt="Let's build something intelligent."></picture>
+<a href="mailto:krishna.foundersclub@gmail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/contact-dark.svg"><source media="(prefers-color-scheme: light)" srcset="./assets/contact-light.svg"><img src="./assets/contact-light.svg" width="100%" alt="Let's talk. LinkedIn: in/krishna-srivastava-the-achiever. X: @KrishnaShrivast. Email: krishna.foundersclub@gmail.com. Community: github.com/MyNeural."></picture></a>

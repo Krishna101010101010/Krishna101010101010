@@ -271,18 +271,44 @@ def rows(data, t, label_w=170, row_h=46, sep="   ·   ", size=16):
     return svg(W, H, "".join(b), t)
 
 
-# ANSI Shadow-style letters for the contact banner
-GLYPHS = {
-    "L": ["██╗     ", "██║     ", "██║     ", "██║     ", "███████╗", "╚══════╝"],
-    "E": ["███████╗", "██╔════╝", "█████╗  ", "██╔══╝  ", "███████╗", "╚══════╝"],
-    "T": ["████████╗", "╚══██╔══╝", "   ██║   ", "   ██║   ", "   ██║   ", "   ╚═╝   "],
-    "'": ["██╗", "██║", "╚═╝", "   ", "   ", "   "],
-    "S": ["███████╗", "██╔════╝", "███████╗", "╚════██║", "███████║", "╚══════╝"],
-    "A": [" █████╗ ", "██╔══██╗", "███████║", "██╔══██║", "██║  ██║", "╚═╝  ╚═╝"],
-    "K": ["██╗  ██╗", "██║ ██╔╝", "█████╔╝ ", "██╔═██╗ ", "██║  ██╗", "╚═╝  ╚═╝"],
-    " ": ["  "] * 6,
-}
 BANNER = "LET'S TALK"
+RAMP = " .:-=+*#%@"
+COLS, ROWS = 118, 15                      # ASCII grid; cells are 7.2 x 12 px
+
+
+def banner_field():
+    """Render BANNER with a bold system font, soften it, and sample to a COLS x ROWS grid of 0..1."""
+    from PIL import Image, ImageDraw, ImageFilter, ImageFont
+    fonts = ["/System/Library/Fonts/Supplemental/Arial Black.ttf",
+             "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
+             "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"]
+    font = next((ImageFont.truetype(f, 200) for f in fonts if Path(f).exists()), None)
+    assert font, "no bold font found; add one to the list above"
+    l, t_, r, b_ = font.getbbox(BANNER)
+    img = Image.new("L", (r - l + 80, b_ - t_ + 80))
+    ImageDraw.Draw(img).text((40 - l, 40 - t_), BANNER, fill=255, font=font)
+    img = img.filter(ImageFilter.GaussianBlur(9)).resize((COLS, ROWS), Image.LANCZOS)
+    px = img.load()
+    return [[min(1.0, px[c, r] / 230) ** 1.3 for c in range(COLS)] for r in range(ROWS)]
+
+
+def ascii_frames(steps=8, seed=7):
+    """Diffusion-style frames: x_t = (1-p)*clean + p*noise, from pure noise (p=1) to clean (p=0)."""
+    import random
+    rnd = random.Random(seed)
+    clean, out = banner_field(), []
+    for k in range(steps):
+        p = (1 - k / (steps - 1)) ** 1.4
+        rows = []
+        for r in range(ROWS):
+            line = ""
+            for c in range(COLS):
+                v = (1 - p) * clean[r][c] + p * rnd.random() ** 1.8
+                line += RAMP[min(len(RAMP) - 1, int(v * len(RAMP)))]
+            rows.append(line)
+        out.append(rows)
+    return out
+
 
 TERMINAL = [
     ("$ ", "whoami"),
@@ -296,9 +322,8 @@ TERMINAL = [
 
 
 def contact(t):
-    W, H, CW = 1000, 494, 10.8           # CW: forced advance per character
-    rows = ["".join(GLYPHS[c][r] for c in BANNER) for r in range(6)]
-    n = max(len(r) for r in rows)
+    W, H, CW, LH = 1000, 574, 7.2, 12
+    frames = ascii_frames()
     b = [f'<defs><linearGradient id="ascii" x1="0" y1="0" x2="1" y2="0">'
          f'<stop offset="0" stop-color="{t["accent"]}"/><stop offset="1" stop-color="{t["sheen"]}"/></linearGradient></defs>',
          f'<rect x=".5" y=".5" width="{W-1}" height="{H-1}" rx="12" fill="{t["card"]}" stroke="{t["line"]}"/>',
@@ -306,16 +331,28 @@ def contact(t):
     for k, c in enumerate(("#FF5F57", "#FEBC2E", "#28C840")):
         b.append(f'<circle cx="{24 + k * 20}" cy="20.5" r="6" fill="{c}" opacity=".85"/>')
     b.append(text(W / 2, 25, "~/contact — zsh", 12, t["faint"], "m", 500, 0.5, "middle"))
-    # banner: every row padded to the same length and pinned with textLength, so columns
-    # line up even when a viewer's font draws box glyphs at a different width
-    x0 = (W - n * CW) / 2
-    for r, row in enumerate(rows):
-        b.append(fadeup(
-            f'<text class="m" x="{x0}" y="{86 + r * 20}" font-size="18" fill="url(#ascii)" '
-            f'xml:space="preserve" textLength="{n * CW}" lengthAdjust="spacingAndGlyphs">{escape(row.ljust(n))}</text>',
-            0.15 + r * 0.08, 6, .7))
+    # banner denoises from noise to text every CYCLE seconds; one frame visible at a time.
+    # textLength pins each row so columns hold even if the viewer's mono font differs
+    x0, CYCLE, S0, FD = (W - COLS * CW) / 2, 12, .4, .24
+    last = len(frames) - 1
+    for k, rows in enumerate(frames):
+        on, off = S0 + k * FD, S0 + (k + 1) * FD
+        if k == 0:
+            vals, kt = "1;0", f"0;{off / CYCLE:.4f}"
+        elif k == last:
+            vals, kt = "0;1", f"0;{on / CYCLE:.4f}"
+        else:
+            vals, kt = "0;1;0", f"0;{on / CYCLE:.4f};{off / CYCLE:.4f}"
+        body = "".join(
+            f'<text class="m" x="{x0}" y="{72 + r * LH}" font-size="12" fill="url(#ascii)" xml:space="preserve" '
+            f'textLength="{COLS * CW}" lengthAdjust="spacingAndGlyphs">{escape(row)}</text>' for r, row in enumerate(rows))
+        label = (f"sampling · step {k + 1}/{len(frames)} · t={int(999 * (1 - k / last)):03d}"
+                 if k < last else f"sample ready · step {len(frames)}/{len(frames)} · t=000")
+        body += text(W / 2, 72 + ROWS * LH + 22, label, 11, t["faint"], "m", 500, 1.4, "middle")
+        b.append(f'<g opacity="{1 if k == 0 else 0}"><animate attributeName="opacity" values="{vals}" keyTimes="{kt}" '
+                 f'dur="{CYCLE}s" calcMode="discrete" repeatCount="indefinite"/>{body}</g>')
     # terminal lines type in one after another
-    y, start, clips = 252, 0.9, []
+    y, start, clips = 330, 2.4, []
     for i, (prompt, body) in enumerate(TERMINAL):
         full = prompt + body
         w = len(full) * 8.4 + 4
@@ -345,39 +382,12 @@ def contact(t):
     return svg(W, H, "".join(b), t)
 
 
-def footer(t):
-    import math
-    W, H, mid = 1000, 120, 46
-
-    def wave(phase, amp):
-        pts = []
-        for k in range(0, 101):
-            x = k * 10
-            env = math.sin(math.pi * k / 100) ** 2          # taper to zero at both ends
-            y = mid + env * amp * (math.sin(k / 7 + phase) * .7 + math.sin(k / 3.1 + phase * 1.7) * .3)
-            pts.append(f"{x} {y:.1f}")
-        return "M" + " L".join(pts)
-
-    def morph(amp, color, width, opacity, dur):
-        frames = [wave(p, amp) for p in (0, 2.1, 4.2, 6.283)]
-        return (f'<path d="{frames[0]}" fill="none" stroke="{color}" stroke-width="{width}" '
-                f'opacity="{opacity}" stroke-linejoin="round">'
-                f'<animate attributeName="d" values="{";".join(frames)}" dur="{dur}s" '
-                f'calcMode="spline" keyTimes="0;.333;.666;1" keySplines=".45 0 .55 1;.45 0 .55 1;.45 0 .55 1" '
-                f'repeatCount="indefinite"/></path>')
-
-    b = [draw_line(0, mid, 1000, t["line"], 0.1, 1.6),
-         morph(22, t["faint"], 1, .5, 11),
-         morph(30, t["accent"], 1.6, .9, 8),
-         fadeup(text(500, 104, "LET'S BUILD SOMETHING INTELLIGENT", 11, t["faint"], "m", 600, 3.2, "middle"), 0.6, 8)]
-    return svg(W, H, "".join(b), t)
-
 # ------------------------------------------------------------------ build ----
 
 def main():
     OUT.mkdir(exist_ok=True)
     for name, t in THEMES.items():
-        files = {"hero": hero(t), "experience": experience(t), "stack": rows(STACK, t), "now": rows(NOW, t), "footer": footer(t), "contact": contact(t)}
+        files = {"hero": hero(t), "experience": experience(t), "stack": rows(STACK, t), "now": rows(NOW, t), "contact": contact(t)}
         for key in SECTIONS:
             files[f"h-{key}"] = header(key, t)
         for p in PROJECTS:

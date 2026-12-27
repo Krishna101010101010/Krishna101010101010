@@ -24,7 +24,7 @@ THEMES = {
 NAME = "Krishna Shrivastava"
 ROLE = "AI / ML Engineer"
 TAGLINE = "LLM intelligence pipelines, computer vision and data systems that ship."
-META = ["AI Engineer · xIoTz", "ML research · Ganpat University", "B.Tech AI & ML"]
+META = ["AI Engineer · xIoTz", "ML research · Ganpat University", "GenAI · Cyber intelligence"]
 
 EXPERIENCE = [
     dict(dates=("SEP 2025", "PRESENT"), role="AI Engineer", org="xIoTz Private Limited · Bengaluru",

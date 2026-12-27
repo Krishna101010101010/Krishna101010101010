@@ -1,3 +1,5 @@
+<picture><source media="(prefers-color-scheme: dark)" srcset="./assets/aurora-dark.svg"><source media="(prefers-color-scheme: light)" srcset="./assets/aurora-light.svg"><img src="./assets/aurora-light.svg" width="100%" alt="Generative gradient art: drifting coral, magenta, violet and amber light with flowing lines."></picture>
+
 <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/hero-dark.svg"><source media="(prefers-color-scheme: light)" srcset="./assets/hero-light.svg"><img src="./assets/hero-light.svg" width="100%" alt="Krishna Shrivastava, AI / ML Engineer. LLM intelligence pipelines, computer vision and data systems that ship."></picture>
 
 I'm an AI/ML engineer working across generative AI, cyber intelligence and data engineering. At xIoTz I build LLM-powered security intelligence: turning high-volume SIEM telemetry into findings, generating executive reports automatically, and resolving company entities for an intelligence platform designed for tens of millions of organisations. Before that I did Vision Transformer research, and I still build computer-vision systems for roads, oceans and rail.

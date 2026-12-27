@@ -174,6 +174,57 @@ def hero(t):
     return svg(W, H, "".join(b), t)
 
 
+def aurora(t, dark):
+    """Generative gradient banner: drifting radial-gradient light, flow lines, film grain."""
+    import math
+    W, H = 1000, 240
+    base = "#0B0710" if dark else "#FFF6F1"
+    a = 1 if dark else .55                      # light theme: gentler colour
+    blobs = [  # colour, radius, path of centres (x y), seconds per loop
+        ("#FF5A36", 330, [(160, 60), (300, 170), (120, 200), (160, 60)], 26),
+        ("#FF2E88", 300, [(520, 220), (640, 80), (430, 40), (520, 220)], 31),
+        ("#7B3FF2", 340, [(860, 120), (720, 230), (930, 40), (860, 120)], 29),
+        ("#FFB020", 230, [(380, 0), (260, 120), (480, 90), (380, 0)], 23),
+    ]
+    defs = [f'<clipPath id="card"><rect width="{W}" height="{H}" rx="14"/></clipPath>',
+            '<filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4"/>'
+            '<feColorMatrix type="saturate" values="0"/></filter>',
+            f'<linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{base}" stop-opacity="0"/>'
+            f'<stop offset="1" stop-color="{base}" stop-opacity="{.55 if dark else .35}"/></linearGradient>']
+    body = [f'<rect width="{W}" height="{H}" fill="{base}"/>']
+    for i, (c, r, path, dur) in enumerate(blobs):
+        defs.append(f'<radialGradient id="g{i}"><stop offset="0" stop-color="{c}" stop-opacity="{.85 * a:.2f}"/>'
+                    f'<stop offset=".45" stop-color="{c}" stop-opacity="{.35 * a:.2f}"/>'
+                    f'<stop offset="1" stop-color="{c}" stop-opacity="0"/></radialGradient>')
+        pts = ";".join(f"{x} {y}" for x, y in path)
+        body.append(f'<g><animateTransform attributeName="transform" type="translate" values="{pts}" dur="{dur}s" '
+                    f'calcMode="spline" keyTimes="0;.33;.66;1" keySplines=".45 0 .55 1;.45 0 .55 1;.45 0 .55 1" '
+                    f'repeatCount="indefinite"/><circle r="{r}" fill="url(#g{i})"/></g>')
+
+    def flow(k, phase):
+        y0 = 22 + k * 15
+        pts = [f"{x} {y0 + 10 * math.sin(x / 140 + phase + k * .45) + 6 * math.sin(x / 61 - phase * 1.3 + k):.1f}"
+               for x in range(0, W + 1, 20)]
+        return "M" + " L".join(pts)
+    line = "#FFFFFF" if dark else "#3A1A10"
+    for k in range(14):
+        frames = ";".join(flow(k, ph) for ph in (0, 2.1, 4.2, 6.283))
+        body.append(f'<path d="{flow(k, 0)}" fill="none" stroke="{line}" stroke-width=".8" '
+                    f'opacity="{(.16 if dark else .12) * (1 - abs(k - 6.5) / 9):.3f}">'
+                    f'<animate attributeName="d" values="{frames}" dur="{18 + k % 5 * 2}s" '
+                    f'calcMode="spline" keyTimes="0;.333;.666;1" keySplines=".45 0 .55 1;.45 0 .55 1;.45 0 .55 1" '
+                    f'repeatCount="indefinite"/></path>')
+    body.append(f'<rect width="{W}" height="{H}" filter="url(#grain)" opacity="{.10 if dark else .07}"/>')
+    body.append(f'<rect width="{W}" height="{H}" fill="url(#fade)"/>')
+    body.append(text(28, H - 24, "KRISHNA SHRIVASTAVA", 11, "#FFFFFF" if dark else "#3A1A10", "m", 600, 3,
+                     extra='opacity=".7"'))
+    body.append(text(W - 28, H - 24, "LLM · VISION · DATA", 11, "#FFFFFF" if dark else "#3A1A10", "m", 600, 3,
+                     anchor="end", extra='opacity=".7"'))
+    inner = f'<defs>{"".join(defs)}</defs><g clip-path="url(#card)">{"".join(body)}</g>'
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">'
+            f'<style>.s{{font-family:{SANS}}}.m{{font-family:{MONO}}}</style>{inner}</svg>\n')
+
+
 def header(key, t):
     n, label = SECTIONS[key]
     W, H = 1000, 70
@@ -387,7 +438,7 @@ def contact(t):
 def main():
     OUT.mkdir(exist_ok=True)
     for name, t in THEMES.items():
-        files = {"hero": hero(t), "experience": experience(t), "stack": rows(STACK, t), "now": rows(NOW, t), "contact": contact(t)}
+        files = {"aurora": aurora(t, name == "dark"), "hero": hero(t), "experience": experience(t), "stack": rows(STACK, t), "now": rows(NOW, t), "contact": contact(t)}
         for key in SECTIONS:
             files[f"h-{key}"] = header(key, t)
         for p in PROJECTS:
